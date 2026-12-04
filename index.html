@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유전자 탐정 | 어게인 실험과학 수학학원</title>
+<meta name="description" content="외울 문장, 하루의 아빠를 찾는 추리 게임, OX 퀴즈로 알아보는 사람의 유전">
+<script>
+/* ===== OX 퀴즈 : [문제, 정답, 풀이] — 여기만 고치면 퀴즈가 바뀌어요 (12쪽 OX와 같게) ===== */
+const QS=[
+ ['항A 혈청에서만 응집한 피는 A형이다.','O','항A 혈청은 A 표식이 있는 적혈구를 응집시켜요. 항B에서는 응집하지 않았으니 A형이에요.'],
+ ['혈액형 유전자가 AO인 사람은 O형이다.','X','A가 우성, O가 열성이에요. O는 숨고 A가 겉으로 나타나 A형이에요.'],
+ ['A형 아빠와 B형 엄마의 아이는 모두 AB형이다.','X','부모가 AO와 BO이면 AB형, A형, B형, O형 아이가 모두 태어날 수 있어요.'],
+ ['두 부모가 O 유전자를 하나씩 주면, 아이는 O형이 된다.','O','O를 하나씩 받으면 OO가 되어, 숨어 있던 O형이 겉으로 나타나요.'],
+ ['귓불이 떨어진 사람도 붙은 귓불 유전자를 숨기고 있을 수 있다.','O','떨어진 귓불이 우성이에요. 붙은 귓불 유전자는 열성이라 겉으로 보이지 않고 숨어 있을 수 있어요.']
+];
+/* ===== 외울 문장 : 빈칸 정답(차례대로)과 낱말 단추 ===== */
+const SLOTS=['하나씩','유전자','두 개'];
+const WORDS=['하나씩','유전자','두 개','둘씩','혈청','네 개'];
+</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#13294b; --navy-d:#0a1a33; --navy-s:#eef2f8; --mid:#c5cfdd; --line:#dfe5ee;
+  --teal:#0e9f97; --teal-d:#0a726c; --teal-s:#e0f6f4;
+  --orange:#ff7b1c; --orange-d:#c25300; --orange-s:#fff1e4;
+  --ruby:#c8283a; --ink:#22293a; --sub:#5f6b7d; --gray:#a9b6c8;
+  --pea:#f3cd47; --pod:#7cbf4a; --pod-d:#4f8f2a; --pod-s:#eef8e4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:500;background:#fff}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+.jua,header,nav,.bbtn,.msg,.sent,.read,.quiz,footer,.note,.slotbox,.card,.stat,.mendel{font-family:"Jua",sans-serif}
+
+.bbtn{font-size:21px;min-height:60px;padding:8px 18px;color:#fff;background:var(--navy);border-radius:999px;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 var(--navy-d);word-break:keep-all;line-height:1.15}
+.bbtn:active{transform:translateY(3px)}
+.bbtn.orange{background:var(--orange);color:#3b1700;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08),0 5px 0 var(--orange-d)}
+.bbtn.green{background:var(--pod);color:#13300a;box-shadow:inset 0 -6px 0 rgba(0,0,0,.1),0 5px 0 var(--pod-d)}
+.bbtn.white{background:#fff;color:var(--navy);box-shadow:0 4px 0 var(--mid);border:3px solid var(--mid)}
+.bbtn.on{background:var(--teal-s);color:var(--teal-d);border-color:var(--teal);box-shadow:0 4px 0 var(--teal)}
+.bbtn:disabled{opacity:.4;cursor:default}
+
+header{position:sticky;top:0;z-index:30;background:#fff;box-shadow:0 3px 0 var(--line);padding:8px 16px}
+.head-in{max-width:1366px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.titles{flex:1;min-width:0}
+.brand{font-size:15px;color:var(--sub)}
+h1{margin:0;font-weight:400;font-size:clamp(21px,4vw,32px);color:var(--navy);line-height:1.15;word-break:keep-all}
+.share{font-size:18px;min-height:52px;padding:6px 20px;flex:none}
+
+nav{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{position:relative;min-height:58px;border-radius:18px;background:var(--navy-s);font-size:clamp(16px,2.2vw,21px);line-height:1.15;padding:4px;
+  border:3px solid transparent;word-break:keep-all;text-align:center;color:var(--navy)}
+.tab.on{background:var(--navy);color:#fff}
+.tab .star{position:absolute;top:-10px;right:-2px;font-size:22px;color:var(--orange);display:none}
+.tab.done .star{display:block;animation:pop .5s}
+
+main{flex:1;max-width:1366px;width:100%;margin:0 auto;padding:10px 12px 14px;overflow-x:hidden;overflow-x:clip}
+.panel{display:none}
+.panel.on{display:block;animation:fadein .3s}
+.msg{background:var(--navy-s);border-radius:18px;padding:9px 16px;font-size:clamp(17px,2.3vw,21px);line-height:1.35;word-break:keep-all;min-height:calc(2.7em + 18px)}
+.msg b{font-weight:400;color:var(--orange-d)}
+.msg.warn{background:var(--orange-s);animation:shake .4s}
+.msg.good{background:var(--teal-s)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding-bottom:5px}
+
+/* 1 외울 문장 */
+.memo{display:grid;gap:12px;max-width:940px;margin:0 auto}
+.sent{background:#fff;border:3px solid var(--line);border-radius:24px;padding:20px 16px;font-size:clamp(22px,3.4vw,32px);line-height:1.75;text-align:center;word-break:keep-all;color:var(--ink);transition:background .3s}
+.sent .term{color:var(--navy)}
+.slot{display:inline-block;min-width:3em;padding:0 .25em;margin:0 .08em;border-bottom:4px solid var(--mid);color:var(--teal-d);line-height:1.25}
+.slot.cur{border-color:var(--orange);background:var(--orange-s);border-radius:10px 10px 0 0}
+.slot.ok{border-color:var(--teal);animation:pop .4s}
+.sent.solved{background:var(--teal-s);border-color:var(--teal);font-size:clamp(26px,4.4vw,42px);line-height:1.5;padding:26px 18px}
+.sent.solved .slot{border:0;background:none;min-width:0;padding:0;margin:0;color:var(--orange-d)}
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-bottom:5px}
+.words .bbtn{font-size:clamp(20px,3vw,26px);padding:6px}
+.words .bbtn.on{opacity:1}
+.read{display:none;text-align:center}
+.read.on{display:block;animation:fadein .4s}
+.read p{font-size:clamp(23px,3.4vw,30px);color:var(--navy);margin:2px 0 12px}
+.dots{display:flex;gap:16px;justify-content:center}
+.dots button{width:74px;height:74px;border-radius:50%;border:4px solid var(--mid);background:#fff;font-family:"Jua",sans-serif;font-size:20px;color:var(--sub);box-shadow:0 4px 0 var(--mid);line-height:1.1}
+.dots button.on{background:var(--orange);border-color:var(--orange-d);color:#fff;box-shadow:0 4px 0 var(--orange-d);animation:pop .4s}
+
+/* 3 OX 퀴즈 */
+.score{font-size:21px;color:var(--sub);text-align:center}
+.score b{font-weight:400;color:var(--orange-d);font-size:1.3em}
+.quiz{max-width:820px;margin:0 auto;text-align:center}
+.qq{background:var(--navy-s);border-radius:24px;padding:16px;margin:8px 0;font-size:clamp(22px,3.4vw,32px);line-height:1.35;word-break:keep-all;min-height:124px;display:grid;place-items:center}
+.ox{display:flex;gap:18px;justify-content:center}
+.ox button{width:min(42%,200px);height:clamp(92px,16vh,140px);border-radius:28px;font-size:clamp(62px,12vw,90px);line-height:1;color:#fff}
+.ox .o{background:var(--navy);box-shadow:0 7px 0 var(--navy-d)}
+.ox .x{background:var(--orange);color:#3b1700;box-shadow:0 7px 0 var(--orange-d)}
+.ox button:active{transform:translateY(4px)}
+.ox button:disabled{opacity:.4}
+.fb{min-height:4.2em;margin:14px 0 10px;font-size:clamp(18px,2.6vw,23px);line-height:1.4;word-break:keep-all}
+.fb.good{color:var(--teal-d)}.fb.bad{color:var(--ruby)}
+
+footer{background:var(--navy-s);padding:8px 12px;text-align:center;font-size:15px;color:var(--navy);line-height:1.35;word-break:keep-all}
+footer span{display:inline-block;margin:0 6px}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:"Jua",sans-serif;font-size:20px;padding:12px 26px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:99;white-space:nowrap}
+.toast.on{opacity:1}
+.fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:98}
+.conf{position:absolute;top:-20px;width:13px;height:13px;animation:fall linear forwards}
+.spk{position:absolute;font-size:26px;transform:translate(-50%,-50%);animation:spk .7s ease-out forwards}
+.shake{animation:shake .4s}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes spk{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+
+@media (min-width:900px) and (orientation:landscape){
+  header{padding:6px 18px}.head-in{flex-wrap:nowrap}.titles{flex:none}
+  nav{order:0;flex:1 1 auto;max-width:720px;margin:0 auto}
+  .tab{min-height:50px;font-size:22px}
+  main{padding:10px 16px 8px}
+  .sent{font-size:36px}.sent.solved{font-size:42px}.words .bbtn{font-size:28px;min-height:70px}
+  .qq{font-size:34px}.fb{font-size:24px}
+  footer{padding:5px 12px}
+}
+@media (max-width:560px){.share{font-size:16px;padding:6px 14px;min-height:50px}}
+
+/* 2 추리 게임 */
+.game{display:flex;flex-direction:column;gap:9px;max-width:1240px;margin:0 auto;font-family:"Jua",sans-serif;min-height:calc(100dvh - 190px)}
+.gbar{display:flex;gap:8px;align-items:center}
+.chips{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.chips button{font-size:clamp(13px,1.55vw,19px);min-height:46px;border-radius:14px;background:var(--navy-s);color:var(--sub);padding:2px 4px;line-height:1.15;word-break:keep-all}
+.chips button.on{background:var(--navy);color:#fff}
+.chips button.ok{background:var(--teal-s);color:var(--teal-d)}
+.mini{font-size:clamp(14px,1.5vw,18px);min-height:46px;padding:2px 14px;border-radius:14px;border:3px solid var(--mid);background:#fff;color:var(--navy);flex:none;white-space:nowrap}
+.mini.hot{border-color:var(--orange);color:var(--orange-d);background:var(--orange-s)}
+.stage{flex:1;position:relative;border-radius:24px;padding:16px;min-height:400px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% -20%,#4a70ad 0,#213c69 42%,#111f3c 100%);color:#fff}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:24px;box-shadow:inset 0 0 60px rgba(0,0,0,.35)}
+.stage>*{position:relative;z-index:1;animation:fadein .35s}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.rw{display:flex;gap:clamp(10px,2vw,28px);justify-content:center;align-items:center;flex-wrap:wrap;width:100%}
+.ttl{font-size:clamp(20px,2.5vw,30px);text-align:center;line-height:1.3;word-break:keep-all;margin:0;font-weight:400}
+.ttl em{font-style:normal;color:#ffd36b}
+.pol{background:#fffaf0;color:var(--ink);padding:9px 9px 8px;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.35);width:clamp(112px,14vw,176px);text-align:center;transform:rotate(var(--r,0deg));transition:transform .25s,opacity .3s;position:relative;display:block}
+.pol .ph{background:linear-gradient(#dbe8f7,#f3e8d6);border-radius:4px;overflow:hidden;display:block}
+.pol svg{display:block;width:100%;height:auto}
+.pol b{display:block;font-weight:400;font-size:clamp(17px,1.9vw,23px);color:var(--navy);margin-top:5px;line-height:1.15}
+.pol small{display:block;font-size:clamp(13px,1.3vw,16px);color:var(--sub);line-height:1.2;word-break:keep-all}
+button.pol:hover,button.pol:focus-visible{transform:rotate(0) translateY(-4px)}
+button.pol.sel{outline:6px solid #ffd36b}
+.pol.out{opacity:.5}
+.pol.sm{width:clamp(84px,9vw,118px);padding:6px}
+.stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-14deg);border:5px solid var(--ruby);color:var(--ruby);background:rgba(255,255,255,.86);border-radius:10px;padding:2px 12px;font-size:clamp(20px,2.4vw,30px);white-space:nowrap;animation:stamp .45s both;z-index:3}
+.stamp.ok{border-color:var(--teal-d);color:var(--teal-d)}
+.paper{background:#fffaf0;color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.zm{display:block;border-radius:12px;overflow:hidden;border:3px solid #cdbfa5;background:#fff}
+.zm svg{display:block;width:100%;height:auto}
+.cmp{display:grid;grid-template-columns:auto repeat(3,minmax(0,178px));gap:8px 12px;align-items:center}
+.cmp .hd{font-size:clamp(17px,1.9vw,23px);text-align:center;color:var(--navy)}
+.cmp .lb{text-align:center;font-size:clamp(15px,1.6vw,20px);line-height:1.2;margin-top:3px;word-break:keep-all}
+.diff{text-align:center;color:var(--ruby);font-size:clamp(17px,1.9vw,23px)}
+/* 말풍선 줄 */
+.talk{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px 14px;min-height:112px}
+.talk .av{width:78px;height:78px;border-radius:50%;background:var(--navy-s);overflow:hidden;display:grid;place-items:center;flex:none}
+.talk .av svg{width:100%;height:auto}
+.talk .av .mg{width:52px}
+.talk .nm{font-weight:400;font-size:16px;color:var(--sub);display:block}
+.talk p{margin:0;font-size:clamp(18px,2.15vw,25px);line-height:1.38;word-break:keep-all}
+.talk p em{font-style:normal;color:var(--orange-d)}
+.talk.good{background:var(--teal-s);border-color:var(--teal)}
+.talk.warn{background:var(--orange-s);border-color:var(--orange);animation:shake .4s}
+.talk .bbtn{font-size:clamp(18px,2vw,23px);min-width:132px}
+.talk .nx:empty{display:none}
+/* 혈액형 검사 */
+.lab2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(12px,2.4vw,30px);align-items:center;width:100%;max-width:1080px}
+.wells{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wbx{background:#fffaf0;border-radius:18px;padding:12px 10px 10px;text-align:center;color:var(--ink);position:relative;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.wbx .wl svg{width:100%;max-width:230px;height:auto;display:block;margin:0 auto}
+.wbx.mixing .wl{animation:swirl .5s 2}
+.drop{position:absolute;left:50%;top:-6px;width:18px;height:24px;margin-left:-9px;border-radius:50% 50% 50% 50%/65% 65% 38% 38%;animation:drop .5s ease-in both;z-index:4}
+.dbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;min-height:62px;border-radius:16px;font-size:clamp(16px,1.8vw,21px);line-height:1.15;color:#0d2c3d;background:#a9dcf2;box-shadow:0 4px 0 #3b8fb5;word-break:keep-all}
+.dbtn.b{background:#fbe27a;box-shadow:0 4px 0 #c79a12;color:#4b3600}
+.dbtn svg{width:30px;height:46px;flex:none}
+.dbtn:disabled{opacity:.45;box-shadow:none;cursor:default}
+.ans4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans4 .bbtn{min-width:104px;min-height:72px;font-size:clamp(21px,2.4vw,28px)}
+.who5{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.who5 span{font-size:clamp(15px,1.6vw,19px);padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.16)}
+.who5 span.on{background:#ffd36b;color:#3b2a00}
+.who5 span.ok{background:var(--teal);color:#fff}
+.pol:has(.bub){z-index:4}
+.bub{position:absolute;left:-20px;right:-20px;margin:0 auto;width:max-content;top:-16px;background:#fff;color:var(--ruby);border:3px solid currentColor;border-radius:14px;padding:1px 12px;font-size:clamp(16px,1.7vw,21px);white-space:nowrap;animation:pop .4s both;z-index:3}
+.bub.no{color:var(--sub)}
+.look{display:grid;grid-template-columns:minmax(0,340px) auto;gap:clamp(14px,3vw,40px);align-items:center;justify-content:center}
+.look .zm{border-width:6px;border-color:#ffd36b;border-radius:24px}
+.opts{display:grid;gap:12px;min-width:min(420px,100%)}
+.opts .bbtn{font-size:clamp(19px,2.1vw,25px);min-height:68px}
+.opts .bbtn.good{background:var(--teal-s);border-color:var(--teal);color:var(--teal-d);opacity:1}
+/* 증거 표 */
+.evt{border-collapse:separate;border-spacing:4px;width:100%;max-width:1060px}
+.evt th{font-weight:400;font-size:clamp(13px,1.6vw,20px);color:var(--navy);padding:2px 4px;word-break:keep-all}
+.evt td{background:#fff;border-radius:10px;text-align:center;font-size:clamp(12px,1.4vw,17px);line-height:1.15;padding:3px;width:15%;word-break:keep-all;vertical-align:middle}
+.evt td svg{display:block;width:min(56px,90%);height:auto;margin:0 auto 1px;border-radius:7px}
+.evt tr.hr td{background:#fff3cf}
+.evt .bt{font-size:clamp(20px,2.4vw,30px);color:var(--ruby)}
+/* 유전자 카드 */
+.flips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:1120px}
+.flip{perspective:900px;min-height:348px;color:var(--ink)}
+.flip>span{position:relative;display:block;width:100%;height:100%;min-height:348px;transition:transform .55s;transform-style:preserve-3d}
+.flip.on>span{transform:rotateY(180deg)}
+.flip .f,.flip .k{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:9px;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.flip .f{background:repeating-linear-gradient(45deg,#c8283a 0 14px,#b61f31 14px 28px);color:#fff;font-size:clamp(20px,2.3vw,28px);border:5px solid #fffaf0}
+.flip .f i{font-style:normal;font-size:56px;line-height:1}
+.flip .k{background:#fffaf0;transform:rotateY(180deg)}
+.flip .k .zm{width:100%;max-width:136px;flex:none}
+.flip .k{gap:4px}
+.tg{font-size:clamp(15px,1.6vw,19px);border-radius:999px;padding:1px 12px;color:#fff;background:var(--orange-d);line-height:1.4}
+.tg.r{background:#64748b}
+.nmz{font-size:clamp(15px,1.7vw,20px);line-height:1.15;text-align:center;word-break:keep-all}
+.gc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(74px,8vw,104px);min-height:clamp(86px,9.4vw,118px);border-radius:12px;background:#fff;border:4px solid var(--orange);color:var(--orange-d);font-size:clamp(14px,1.6vw,19px);padding:4px;line-height:1.1;vertical-align:middle;text-align:center;word-break:keep-all}
+.gc svg{width:100%;border-radius:7px;display:block}
+.gc.r{border-color:#7c8aa0;border-style:dashed;color:#475569;background:#f4f6fa}
+.gc.q{border-color:var(--mid);border-style:dashed;color:var(--gray);font-size:40px;background:#fff}
+.gc.abo{font-size:clamp(36px,4.2vw,54px);font-family:Arial,sans-serif;font-weight:700}
+.gc.s{width:58px;min-height:64px;font-size:13px;border-width:3px;padding:2px}
+.gc.s.abo{font-size:30px;min-height:56px;width:46px}
+.gp{display:inline-flex;gap:6px;align-items:center}
+.or{font-size:15px;color:inherit;opacity:.8;margin:0 4px}
+/* 추리판 */
+.ded{display:grid;grid-template-columns:minmax(220px,.85fr) 2fr;gap:14px;width:100%;max-width:1160px;align-items:stretch}
+.kidbox{background:#fff3cf;color:var(--ink);border-radius:18px;padding:10px 12px;display:grid;gap:8px;align-content:center}
+.kb{display:grid;grid-template-columns:clamp(74px,8vw,96px) 1fr;gap:10px;align-items:center;font-size:clamp(16px,1.75vw,21px);line-height:1.25;word-break:keep-all}
+.kb .zm{border-width:2px}
+.kb small{display:block;color:var(--sub);font-size:.8em}
+.sus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sc{background:#fffaf0;color:var(--ink);border-radius:18px;padding:9px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.3);border:5px solid transparent;transition:transform .2s;min-width:0}
+button.sc:not(:disabled):hover{transform:translateY(-4px);border-color:#ffd36b}
+.sc:disabled{cursor:default}
+.sc .fc{width:min(88px,60%)} .sc .fc svg{display:block;width:100%;height:auto;background:linear-gradient(#dbe8f7,#f3e8d6);border-radius:12px}
+.sc .n{font-size:clamp(18px,2vw,24px);color:var(--navy);line-height:1.1}
+.sc .zs{display:flex;gap:6px;width:100%;justify-content:center}
+.sc .zs>div{flex:1;max-width:124px}
+.sc .why{font-size:clamp(14px,1.55vw,18px);line-height:1.25;word-break:keep-all;text-align:center;color:var(--teal-d);min-height:2.6em;display:grid;place-items:center}
+.sc.out{background:#eceff4} .sc.out .why{color:var(--ruby)}
+.sc.gone{opacity:.45;filter:grayscale(.8)}
+.none{margin-top:12px;width:100%;max-width:640px}
+.bars{display:grid;gap:12px;width:100%;max-width:820px}
+.bar{display:grid;grid-template-columns:96px 88px 1fr auto;gap:12px;align-items:center;font-size:clamp(18px,2vw,24px)}
+.bar .fc svg{display:block;width:100%;background:#fffaf0;border-radius:12px}
+.bar .tr{height:34px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:#ffd36b;border-radius:999px;animation:grow 1s both}
+/* 숨은 유전자 */
+.alb{display:flex;gap:clamp(12px,2.4vw,30px);align-items:center;justify-content:center;flex-wrap:wrap}
+.tl{display:grid;gap:3px;margin-top:6px;font-size:clamp(14px,1.5vw,18px);line-height:1.25;text-align:center}
+.tl span{background:var(--navy-s);border-radius:8px;padding:1px 6px;color:var(--navy)}
+.tl span.hit{background:#ffd36b;color:#3b2a00}
+.hid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:900px}
+.hid .paper{display:grid;gap:8px;justify-items:center;padding:12px 8px}
+.hid .gp{gap:8px}
+.hid button.gc{cursor:pointer}
+.hid .gc.q{background:repeating-linear-gradient(45deg,#c8283a 0 10px,#b61f31 10px 20px);color:#fff;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:nudge 1.8s infinite}
+.tree{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:6px;width:100%;max-width:980px}
+.arr{height:8px;background:#ffd36b;border-radius:9px;position:relative;transform-origin:left;animation:grow 1s both}
+.arr::after{content:"";position:absolute;right:-4px;top:-10px;border:14px solid transparent;border-left-color:#ffd36b;border-right:0}
+.arr span{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:clamp(14px,1.6vw,20px);line-height:1.2;word-break:keep-all}
+/* DNA */
+.dna{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:960px}
+.ln{text-align:center;font-size:clamp(16px,1.8vw,22px)}
+.ln .gel{position:relative;height:clamp(220px,34vh,300px);background:#0a1530;border-radius:12px;border:3px solid #3d5c93;margin-top:6px;overflow:hidden;display:block}
+.ln .gel i{position:absolute;left:12%;right:12%;height:8px;border-radius:4px;background:#8fa8d4;transition:background .4s,box-shadow .4s}
+.ln .gel i.m{background:#ff8d7e;box-shadow:0 0 12px #ff8d7e}
+.ln .gel i.d{background:#ffd36b;box-shadow:0 0 14px #ffd36b}
+.ln .gel i.x{background:#4c5f86}
+.ln .gel i.q{background:#fff;box-shadow:0 0 10px #fff;animation:blink 1.2s infinite}
+.ln.kid .gel{border-color:#ffd36b}
+button.ln{color:#fff;padding:0} button.ln:not(:disabled) .gel{border-style:dashed;border-color:#ffd36b}
+.ln .ct{font-size:.85em;min-height:1.5em;color:#ffd36b}
+.end{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;width:100%;max-width:1080px}
+.fam{display:flex;align-items:flex-end;justify-content:center}
+.fam .pol{margin:0 -8px}
+.nb{background:#fffaf0 repeating-linear-gradient(transparent 0 37px,#e7dcc4 37px 38px);color:var(--ink);border-radius:16px;padding:14px 20px;font-size:clamp(17px,1.95vw,23px);line-height:1.6;word-break:keep-all;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.nb ol{margin:0;padding-left:1.3em} .nb h3{margin:0 0 4px;font-weight:400;font-size:1.15em;color:var(--navy)}
+.nb .mem{margin-top:8px;background:var(--teal-s);border:3px solid var(--teal);border-radius:12px;padding:6px 12px;line-height:1.4;color:var(--teal-d)}
+.grade{font-size:clamp(22px,2.6vw,32px);color:#ffd36b;text-align:center}
+.fine{font-size:15px;opacity:.85;text-align:center;word-break:keep-all;line-height:1.35}
+dialog#ev{border:0;border-radius:22px;padding:14px;background:#fffaf0;width:min(1100px,96vw);max-height:94vh;font-family:"Jua",sans-serif;color:var(--ink)}
+dialog#ev::backdrop{background:rgba(10,20,40,.6)}
+dialog#ev .bbtn{display:block;margin:10px auto 0}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);opacity:0}70%{transform:translate(-50%,-50%) rotate(-14deg) scale(.92);opacity:1}100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}25%{opacity:1}100%{transform:translateY(74px)}}
+@keyframes swirl{50%{transform:rotate(7deg) scale(.96)}}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes nudge{0%,80%,100%{transform:none}88%{transform:rotate(-5deg)}94%{transform:rotate(5deg)}}
+@media (min-width:900px) and (orientation:landscape){.game{min-height:calc(100dvh - 134px)} .pol{width:clamp(150px,17vw,206px)} .pol.sm{width:130px} .alb .pol{width:158px} .lab2 .pol{width:184px} .flips{gap:14px}}
+@media (min-width:900px) and (max-height:700px){.pol{width:160px} .alb .pol{width:136px} .flip,.flip>span{min-height:318px} .flip .k .zm{max-width:112px} .stage{min-height:360px;padding:10px 14px} .evt td svg{width:44px}}
+.paper>.pol.sm{margin:0 auto}
+.look.two{grid-template-columns:auto auto}
+@media (max-width:760px){
+  .chips{grid-template-columns:repeat(3,1fr)} .gbar{flex-wrap:wrap} .chips{flex-basis:100%} .mini{flex:1}
+  .stage{padding:12px 8px}
+  .talk{grid-template-columns:auto 1fr} .talk .av{width:58px;height:58px} .talk .nx{grid-column:1/-1} .talk .bbtn{width:100%}
+  .lab2,.look,.ded,.end{grid-template-columns:1fr;justify-items:center} .lab2>*{width:100%} .lab2 .pol{width:110px;margin:0 auto}
+  .ans4{grid-template-columns:repeat(4,1fr)} .ans4 .bbtn{min-width:0;padding:4px;min-height:58px}
+  .look .zm{max-width:240px} .ded>*{width:100%} .sus{gap:6px} .sc{padding:6px 4px} .sc .zs{flex-direction:column;align-items:center} .sc .zs>div{width:100%}
+  .flips{grid-template-columns:repeat(2,1fr)} .flip,.flip>span{min-height:322px} .flips>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}
+  .hid{grid-template-columns:repeat(2,1fr)} .dna{gap:4px} .ln{font-size:14px}
+  .tree{grid-template-columns:1fr;justify-items:center} .arr{width:8px;height:64px;animation:none} .arr::after{right:-10px;top:auto;bottom:-10px;border:14px solid transparent;border-top-color:#ffd36b;border-bottom:0} .arr span{left:24px;right:auto;bottom:14px;width:170px;text-align:left}
+  .bar{grid-template-columns:54px 64px 1fr auto;gap:8px}
+  .look.two{grid-template-columns:1fr} .look.two .opts{width:min(100%,300px)} .col:has(.bub) .ttl{margin-bottom:22px}
+  .pol{width:clamp(92px,27vw,150px)} .evt td svg{width:38px}
+  .cmp{grid-template-columns:auto repeat(3,1fr);gap:6px} .fam .pol{margin:0 -5px;width:24vw}
+}
+@media (prefers-reduced-motion:reduce){.stage *,.talk{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media (min-width:761px) and (orientation:portrait){.game{min-height:calc(100dvh - 199px)} .stage{min-height:0} .pol{width:17.5vw} .pol.sm{width:15vw} .ttl{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="head-in">
+  <div class="titles"><div class="brand">어게인 실험과학 수학학원</div><h1>유전자 탐정</h1></div>
+  <nav>
+    <button class="tab on" data-t="0">외울 문장<span class="star">★</span></button>
+    <button class="tab" data-t="1">추리 게임<span class="star">★</span></button>
+    <button class="tab" data-t="2">OX 퀴즈<span class="star">★</span></button>
+  </nav>
+  <button class="bbtn orange share" id="share">공유하기</button>
+</div></header>
+
+<main>
+<!-- 1 외울 문장 -->
+<section class="panel on">
+  <div class="memo">
+    <div class="msg" id="m0" aria-live="polite"></div>
+    <div class="sent" id="sent"><span class="term">ABO식 혈액형</span> : 부모에게서 <span class="slot"></span> 받은 A · B · O <span class="slot"></span> <span class="slot"></span>로 정해지는 혈액형</div>
+    <div class="words" id="words"></div>
+    <div class="read" id="read">
+      <p>소리 내어 세 번 읽어요</p>
+      <div class="dots" id="dots"><button>1번</button><button>2번</button><button>3번</button></div>
+    </div>
+    <div class="row"><button class="bbtn white" id="r0">다시 하기</button></div>
+  </div>
+</section>
+
+<!-- 2 추리 게임 -->
+<section class="panel">
+  <div class="game">
+    <div class="gbar"><div class="chips" id="chips"></div><button class="mini" id="evBtn">증거 표</button><button class="mini" id="snd">소리 켬</button></div>
+    <div class="stage" id="stage"></div>
+    <div class="talk" id="talk"><div class="av"></div><div aria-live="polite"><span class="nm"></span><p></p></div><div class="nx"></div></div>
+  </div>
+  <dialog id="ev"><div id="evIn"></div><button class="bbtn" id="evClose">닫기</button></dialog>
+</section>
+
+<!-- 3 OX 퀴즈 -->
+<section class="panel">
+  <div class="quiz">
+    <div class="score"><span id="qn">1</span> / 5 번째 문제 · 점수 <b id="sc">0</b>점</div>
+    <div class="qq" id="q"></div>
+    <div class="ox" id="ox"><button class="o" data-a="O">O</button><button class="x" data-a="X">X</button></div>
+    <div class="fb" id="qfb"></div>
+    <div class="row"><button class="bbtn" id="next" style="display:none">다음 문제</button></div>
+  </div>
+</section>
+</main>
+
+<footer><span>어게인 실험과학 수학학원</span><span>교육문의 010.2976.5774</span></footer>
+<div class="fx" id="fx"></div>
+<div class="toast" id="toast">주소가 복사됐어요</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- 소리 ---------- */
+let ac, muted=false;
+function audio(){ if(!ac){const A=window.AudioContext||window.webkitAudioContext; if(A) ac=new A();} if(ac&&ac.state==='suspended') ac.resume(); return ac; }
+function tone(freq,dur,vol,type='sine',when=0,freqEnd){
+  if(muted) return; const a=audio(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+when;
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+const cheer=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,.2,'triangle',i*.09));
+const ding=()=>[784,1047].forEach((f,i)=>tone(f,.16,.18,'triangle',i*.08));
+const boo=()=>tone(220,.3,.14,'sawtooth',0,140);
+const tick=()=>tone(520,.09,.07,'triangle');
+const stampS=()=>{ tone(130,.22,.3,'square',.1,60); cheer(); };
+const popS=()=>tone(660,.08,.08,'sine',0,990);
+
+/* ---------- 보상 ---------- */
+function confetti(n=40){
+  const cols=['#13294b','#0e9f97','#ff7b1c','#ffd84d','#7cbf4a','#f3cd47'];
+  for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='conf';
+    d.style.left=Math.random()*100+'vw'; d.style.background=cols[i%6]; d.style.borderRadius=i%2?'50%':'3px';
+    d.style.animationDuration=1+Math.random()*.8+'s'; d.style.animationDelay=Math.random()*.2+'s';
+    $('#fx').appendChild(d); setTimeout(()=>d.remove(),2200); }
+}
+function sparkle(el){
+  const r=el.getBoundingClientRect();
+  for(let i=0;i<10;i++){ const s=document.createElement('div'), a=i/10*2*Math.PI, d=46+Math.random()*34;
+    s.className='spk'; s.textContent='✦'; s.style.color=i%2?'#ff7b1c':'#0e9f97';
+    s.style.left=r.left+r.width/2+'px'; s.style.top=r.top+r.height/2+'px';
+    s.style.setProperty('--dx',Math.cos(a)*d+'px'); s.style.setProperty('--dy',Math.sin(a)*d+'px');
+    $('#fx').appendChild(s); setTimeout(()=>s.remove(),750); }
+}
+const shake=el=>{ el.classList.remove('shake'); void el.getBoundingClientRect(); el.classList.add('shake'); };
+const shuffle=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const tabs=$$('.tab'), panels=$$('.panel');
+function done(i){ if(tabs[i].classList.contains('done')) return; tabs[i].classList.add('done'); confetti(); cheer(); }
+function msg(id,html,cls=''){ const m=$(id); m.className='msg '+cls; m.innerHTML=html; }
+
+/* ---------- 탭 (주소 끝이 #game 이면 추리 게임부터 — 8쪽 QR) ---------- */
+function openTab(t){ tabs.forEach((x,i)=>x.classList.toggle('on',i===t)); panels.forEach((p,i)=>p.classList.toggle('on',i===t)); }
+tabs.forEach(b=>b.onclick=()=>{ openTab(+b.dataset.t); audio(); });
+if(location.hash==='#game') openTab(1);
+
+/* ---------- 공유 ---------- */
+$('#share').onclick=async()=>{
+  const url=location.href;
+  if(navigator.share){ try{ await navigator.share({title:document.title,url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); }
+  catch(e){ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  const el=$('#toast'); el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1800);
+};
+
+/* ---------- 1 외울 문장 ---------- */
+const SHINT=['아빠와 엄마는 가진 유전자 한 쌍 중 몇 개를 줄까요?','부모에게서 물려받아 특징을 정하는 것은 무엇일까요?','아빠에게서 하나, 엄마에게서 하나 받으면 모두 몇 개일까요?'];
+let si=0, reads=0;
+function slots0(){ $$('#sent .slot').forEach((s,i)=>{ s.textContent=i<si?SLOTS[i]:' '; s.className='slot'+(i<si?' ok':i===si?' cur':''); }); }
+function start0(){
+  si=0; reads=0; $('#sent').classList.remove('solved'); $('#read').classList.remove('on'); $('#words').style.display='';
+  $$('#dots button').forEach(b=>b.classList.remove('on'));
+  $('#words').innerHTML=shuffle(WORDS).map(w=>`<button class="bbtn white">${w}</button>`).join('');
+  $$('#words button').forEach(b=>b.onclick=()=>pick0(b));
+  slots0(); msg('#m0','외울 문장의 빈칸을 채워요. <b>주황 빈칸</b>에 들어갈 낱말을 눌러요.');
+}
+function pick0(b){
+  if(b.textContent!==SLOTS[si]){ shake(b); boo(); msg('#m0','아쉬워요. '+SHINT[si],'warn'); return; }
+  b.classList.add('on'); b.disabled=true; si++; slots0();
+  if(si<SLOTS.length){ ding(); msg('#m0',`딩동댕! 이제 ${si+1}번째 빈칸이에요.`,'good'); return; }
+  $('#words').style.display='none'; $('#sent').classList.add('solved'); $('#read').classList.add('on');
+  msg('#m0','딩동댕! 외울 문장을 완성했어요. 큰 소리로 세 번 읽고, 읽을 때마다 동그라미를 눌러요.','good');
+  sparkle($('#sent')); done(0);
+}
+$$('#dots button').forEach(b=>b.onclick=()=>{
+  if(reads>=3) return; $$('#dots button')[reads++].classList.add('on');
+  if(reads<3){ ding(); return; }
+  sparkle($('#dots')); confetti(14); cheer();
+  msg('#m0','세 번 다 읽었어요! 이제 「추리 게임」에서 이 문장으로 사건을 풀어 봐요.','good');
+});
+$('#r0').onclick=()=>{ start0(); tick(); };
+start0();
+
+
+/* ---------- 그림 : 사람 얼굴 · 특징 확대 ---------- */
+const INK='#3c2a22';
+/* 특징값 1 = 우성, 0 = 열성 */
+const WHO={
+  haru:{n:'하루',age:'일곱 살',ear:0,eye:0,line:0,thumb:1,ptc:1,abo:'O',skin:'#f9d3b4',hair:'#33241f',top:'#f4b63f',kid:1},
+  mom:{n:'엄마',age:'하루의 엄마',ear:1,eye:0,line:1,thumb:0,ptc:0,abo:'B',skin:'#f8d2b5',hair:'#4a2d22',top:'#e2695b',style:'bun'},
+  dad:{n:'남편',age:'하루를 키운 아빠',ear:1,eye:1,line:1,thumb:1,ptc:1,abo:'A',skin:'#f4c8a5',hair:'#231f24',top:'#35639c',style:'short'},
+  P:{n:'친구 P',age:'엄마의 대학 친구',ear:0,eye:0,line:0,thumb:1,ptc:1,abo:'AB',skin:'#f4c9a6',hair:'#33241f',top:'#3f8f6b',style:'spiky'},
+  Q:{n:'친구 Q',age:'엄마의 회사 동료',ear:0,eye:0,line:0,thumb:1,ptc:0,abo:'O',skin:'#f6cdaa',hair:'#5d3a26',top:'#7a5aa6',style:'wave',beard:1},
+  gma:{n:'할머니',age:'남편의 엄마',ear:0,eye:0,line:0,thumb:0,ptc:0,abo:'O',skin:'#f5ccab',hair:'#c9c6cd',top:'#b5567c',style:'perm',old:1},
+  gpa:{n:'할아버지',age:'남편의 아빠',ear:1,eye:1,line:1,thumb:1,ptc:1,abo:'A',skin:'#eabb95',hair:'#dedde2',top:'#55657a',style:'short',old:1,mus:1}
+};
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0')).join(''); }
+function face(id,mood='calm'){
+  const p=WHO[id], s=p.skin, sd=shade(s,.86), h=p.hair, hd=shade(h,.72), k=p.kid;
+  const line=`stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+  const flip=x=>`<g transform="translate(200 0) scale(-1 1)">${x}</g>`;
+  /* 귀 : 떨어진 귓불은 동그랗게 늘어지고, 붙은 귓불은 턱으로 곧게 이어짐 */
+  const ear1=p.ear?`<path d="M62 92C50 80 38 88 42 106C44 116 42 124 47 131C52 137 60 133 60 125C60 121 61 118 63 116Z" fill="${s}" ${line}/><path d="M55 98C49 96 47 102 50 108" fill="none" stroke="${sd}" stroke-width="3" stroke-linecap="round"/>`
+                  :`<path d="M62 92C50 80 38 88 42 106C45 118 54 128 68 136L66 112Z" fill="${s}" ${line}/><path d="M55 98C49 96 47 102 50 108" fill="none" stroke="${sd}" stroke-width="3" stroke-linecap="round"/>`;
+  const head=k?'M56 96C56 62 74 46 100 46C126 46 144 62 144 96C144 134 126 160 100 160C74 160 56 134 56 96Z':'M58 94C58 60 75 45 100 45C125 45 142 60 142 94C142 122 136 142 122 155C113 164 87 164 78 155C64 142 58 122 58 94Z';
+  /* 앞머리 : 머리선 안쪽 선 */
+  const inner=p.line?'L137 92C137 78 130 66 115 63L100 82L85 63C70 66 63 78 63 92Z':'L137 92C137 82 136 76 132 72L68 72C64 76 63 82 63 92Z';
+  const outerBy={short:'M55 100C48 60 64 32 100 32C136 32 152 60 145 100',spiky:'M55 100C49 72 52 52 62 44L64 32L78 36L88 24L99 33L112 23L121 34L136 31L138 44C150 54 151 74 145 100',wave:'M55 104C44 84 46 58 60 50C62 34 82 28 94 32C108 22 130 28 136 42C152 50 156 82 145 104',bun:'M55 104C46 62 66 33 100 33C134 33 154 62 145 104',perm:'M55 100C50 62 66 36 100 36C134 36 150 62 145 100'};
+  const outer=k?'M54 112C42 64 62 30 100 30C138 30 158 64 146 112':outerBy[p.style];
+  let back='',extra='';
+  if(k) back=`<path d="M48 124C36 66 60 28 100 28C140 28 164 66 152 124C150 134 140 136 138 126L62 126C60 136 50 134 48 124Z" fill="${hd}" ${line}/>`;
+  if(p.style==='bun') back=`<circle cx="100" cy="24" r="19" fill="${h}" ${line}/><path d="M88 18Q100 10 112 18" fill="none" stroke="${hd}" stroke-width="3" stroke-linecap="round"/>`;
+  if(p.style==='perm') back=[[52,84],[50,64],[62,46],[80,34],[100,30],[120,34],[138,46],[150,64],[148,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="${h}" ${line}/>`).join('');
+  const hair=`<path d="${outer}${inner}" fill="${h}" ${line}/>`;
+  if(p.style==='short') extra+=`<path d="M74 48Q86 38 104 40" fill="none" stroke="${shade(h,1.5)}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+  if(p.style==='wave') extra+=`<path d="M70 54Q82 42 94 50M104 44Q120 38 130 52" fill="none" stroke="${hd}" stroke-width="3" stroke-linecap="round"/>`;
+  if(p.style==='spiky') extra+=`<path d="M78 54L84 42M100 52L104 38M122 54L122 42" fill="none" stroke="${shade(h,1.7)}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
+  if(k) extra+=`<path d="M72 54Q88 40 112 44" fill="none" stroke="${shade(h,1.8)}" stroke-width="4" stroke-linecap="round" opacity=".5"/><g transform="translate(130 58) rotate(24)"><rect x="-11" y="-4" width="22" height="8" rx="4" fill="#e2695b" ${line}/></g>`;
+  /* 눈 · 눈썹 · 입 */
+  const ey=k?108:104, worry=mood==='worry', happy=mood==='happy';
+  const brow=(worry?`<path d="M70 ${ey-17}Q78 ${ey-22} 90 ${ey-20}" `:`<path d="M71 ${ey-18}Q80 ${ey-24} 91 ${ey-18}" `)+`fill="none" stroke="${p.old?'#9d99a5':hd}" stroke-width="${k?3.4:4.6}" stroke-linecap="round"/>`;
+  const fold=p.eye?`<path d="M71 ${ey-5}Q81 ${ey-15} 92 ${ey-5}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`:'';
+  const eye=happy?`<path d="M73 ${ey+2}Q82 ${ey-8} 91 ${ey+2}" fill="none" ${line} stroke-width="3.6"/>${fold}`
+    :`<ellipse cx="82" cy="${ey+2}" rx="${k?5.6:5}" ry="${k?6.6:5.8}" fill="${INK}"/><circle cx="84" cy="${ey}" r="1.9" fill="#fff"/><path d="M72 ${ey+1}Q81 ${ey-8} 92 ${ey}" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>${fold}`;
+  const my=k?138:138;
+  const mouth={calm:`<path d="M88 ${my}Q100 ${my+8} 112 ${my}" fill="none" ${line}/>`,happy:`<path d="M85 ${my-3}Q100 ${my+18} 115 ${my-3}Z" fill="#a83b3b" ${line}/>`,worry:`<path d="M89 ${my+4}Q100 ${my-5} 111 ${my+4}" fill="none" ${line}/>`,
+    bitter:`<path d="M85 ${my}Q92 ${my-7} 100 ${my}T115 ${my}" fill="none" ${line}/><path d="M94 ${my+1}Q100 ${my+16} 107 ${my}" fill="#ef7f86" ${line}/>`}[mood]||'';
+  const beard=p.beard?`<path d="M72 138C78 164 122 164 128 138C130 152 122 166 100 166C78 166 70 152 72 138Z" fill="${h}" opacity=".35"/>`:'';
+  const mus=p.mus?`<path d="M82 133Q91 124 100 130Q109 124 118 133Q108 136 100 134Q92 136 82 133Z" fill="#e8e7ec" ${line}/>`:'';
+  const wr=p.old?`<path d="M64 118Q67 122 65 126M136 118Q133 122 135 126M82 128Q79 134 80 140M118 128Q121 134 120 140" fill="none" stroke="${sd}" stroke-width="2.6" stroke-linecap="round"/>`:'';
+  return `<svg viewBox="0 0 200 212" role="img" aria-label="${p.n} 얼굴">${back}
+  <path d="M26 212C30 180 60 170 82 164L118 164C140 170 170 180 174 212Z" fill="${p.top}" ${line}/>
+  <path d="M84 146L84 166Q100 180 116 166L116 146Z" fill="${sd}" ${line}/>
+  ${p.style==='short'&&!p.old?'<path d="M84 166L74 172L92 190L100 176L108 190L126 172L116 166Q100 180 84 166Z" fill="#fff" '+line+'/>':''}
+  ${ear1}${flip(ear1)}<path d="${head}" fill="${s}" ${line}/>${beard}
+  <circle cx="72" cy="${ey+20}" r="8" fill="#ee8f7c" opacity=".35"/><circle cx="128" cy="${ey+20}" r="8" fill="#ee8f7c" opacity=".35"/>
+  ${hair}${extra}${brow}${flip(brow)}${eye}${flip(eye)}${wr}
+  <path d="M99 ${ey+12}Q104 ${ey+20} 97 ${ey+21}" fill="none" stroke="${shade(s,.72)}" stroke-width="2.8" stroke-linecap="round"/>${mus}${mouth}</svg>`;
+}
+/* 특징 확대 그림 (v 1 우성 · 0 열성) */
+function zoom(t,v,id){
+  const p=WHO[id]||{skin:'#f6cda9',hair:'#33241f'}, s=p.skin, sd=shade(s,.84), h=p.hair;
+  const L=`stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"`;
+  let g='';
+  if(t==='ear') g='<rect width="140" height="100" fill="#dfe9f5"/>'+`<path d="M78 0H140V100H62C70 84 76 70 78 56Z" fill="${s}" ${L}/><path d="M84 0H140V14C118 20 98 14 84 22Z" fill="${h}"/>`+
+    (v?`<path d="M80 26C58 4 28 14 32 42C34 58 30 66 36 78C44 92 62 88 64 72C65 64 70 62 76 60Z" fill="${s}" ${L}/><path d="M68 30C52 20 42 30 46 44C49 54 58 50 58 42" fill="none" stroke="${sd}" stroke-width="5" stroke-linecap="round"/><path d="M66 74Q66 88 60 96" fill="none" stroke="#ff7b1c" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>`
+      :`<path d="M80 26C58 4 28 14 32 42C36 62 50 78 68 92L78 60Z" fill="${s}" ${L}/><path d="M70 90L78 62" stroke="${s}" stroke-width="7"/><path d="M68 30C52 20 42 30 46 44C49 54 58 50 58 42" fill="none" stroke="${sd}" stroke-width="5" stroke-linecap="round"/>`);
+  if(t==='eye') g=`<rect width="140" height="100" fill="${s}"/><path d="M24 22Q66 2 116 20" fill="none" stroke="${shade(h,.8)}" stroke-width="10" stroke-linecap="round"/><path d="M22 62Q68 26 118 60Q72 88 22 62Z" fill="#fff" ${L}/><circle cx="70" cy="60" r="15" fill="#4b2f22"/><circle cx="70" cy="60" r="7" fill="#1c1210"/><circle cx="76" cy="54" r="4" fill="#fff"/><path d="M20 63Q68 24 120 60" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`+
+    (v?`<path d="M22 50Q68 10 120 47" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`:'');
+  if(t==='line') g=`<rect width="140" height="100" fill="#dfe9f5"/><path d="M20 100C14 40 34 8 70 8C106 8 126 40 120 100Z" fill="${s}" ${L}/>`+
+    `<path d="M8 100C0 34 26 -6 70 -6C114 -6 140 34 132 100L118 100${v?'C118 66 108 44 90 40L70 68L50 40C32 44 22 66 22 100Z':'C118 74 116 58 110 50L30 50C24 58 22 74 22 100Z'}" fill="${h}" ${L}/><path d="M40 92Q50 86 58 92M82 92Q90 86 100 92" fill="none" stroke="${shade(h,.8)}" stroke-width="6" stroke-linecap="round"/>`;
+  if(t==='thumb') g=`<rect width="140" height="100" fill="#dfe9f5"/><path d="M0 100V70C14 58 26 56 40 58L104 58C114 58 114 72 104 72C114 72 114 86 104 86C112 86 110 100 102 100Z" fill="${s}" ${L}/><path d="M66 72H104M66 86H104" ${L}/>`+
+    (v?`<path d="M36 66C36 50 42 44 42 32C42 20 30 14 26 6C22 -2 38 -4 46 4C58 14 64 28 62 42C62 50 66 54 66 60" fill="${s}" ${L}/><path d="M28 4Q36 2 42 10" fill="none" stroke="${sd}" stroke-width="5" stroke-linecap="round"/>`
+      :`<path d="M36 66C36 50 40 42 40 28V12C40 0 62 0 62 12V30C62 44 66 52 66 60" fill="${s}" ${L}/><path d="M45 12Q51 5 57 12" fill="none" stroke="${sd}" stroke-width="5" stroke-linecap="round"/>`);
+  if(t==='ptc') g=v?`<rect width="140" height="100" fill="#fff1e4"/><circle cx="62" cy="54" r="38" fill="${s}" ${L}/><path d="M36 42L50 48L36 54M88 42L74 48L88 54" fill="none" ${L}/><path d="M42 72Q52 62 62 70T82 72" fill="none" ${L}/><path d="M56 71Q62 92 72 72" fill="#ef7f86" ${L}/><path d="M98 8H134V34H112L100 44L104 34H98Z" fill="#fff" ${L}/><text x="116" y="28" font-family="Jua,sans-serif" font-size="18" text-anchor="middle" fill="#c25300">써!</text>`
+      :`<rect width="140" height="100" fill="#eef2f8"/><circle cx="62" cy="54" r="38" fill="${s}" ${L}/><ellipse cx="48" cy="48" rx="4" ry="6" fill="${INK}"/><ellipse cx="76" cy="48" rx="4" ry="6" fill="${INK}"/><path d="M48 70H76" fill="none" ${L}/><path d="M56 70Q62 90 70 70Z" fill="#ef7f86" ${L}/><path d="M98 8H134V34H112L100 44L104 34H98Z" fill="#fff" ${L}/><text x="116" y="26" font-family="Jua,sans-serif" font-size="18" text-anchor="middle" fill="#5f6b7d">…?</text>`;
+  return `<svg viewBox="0 0 140 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+}
+/* 피 + 혈청 (state : blood 피만 / clump 응집 / mix 고르게) */
+const CLUMP=(()=>{ let z=7; const R=()=>(z=(z*16807)%2147483647)/2147483647, a=[],b=[];
+  [[0,0,13],[-25,-12,9],[21,-14,10],[-31,9,8],[26,10,9],[-9,21,9],[6,-25,6],[-44,-1,4],[43,-2,5],[-21,26,4],[37,18,4],[-37,-17,3],[11,26,5],[14,12,4],[-13,-24,4]].forEach(([x,y,r])=>{
+    for(let k=0;k<r*2.6;k++){ const t=R()*6.283, d=Math.sqrt(R())*r*1.15; a.push(`<circle cx="${(70+x+d*Math.cos(t)*1.2).toFixed(1)}" cy="${(46+y+d*Math.sin(t)*.9).toFixed(1)}" r="${(2+R()*2.6).toFixed(1)}"/>`); if(k%2) b.push(`<circle cx="${(69+x+d*.8*Math.cos(t)).toFixed(1)}" cy="${(45+y+d*.8*Math.sin(t)).toFixed(1)}" r="${(1+R()*1.4).toFixed(1)}"/>`); } });
+  return `<g fill="#7d0a1a">${a.join('')}</g><g fill="#c0203a">${b.join('')}</g>`; })();
+function well(anti,state){
+  const bg=anti==='A'?'#a9dcf2':'#fbe894', dk=anti==='A'?'#3b8fb5':'#c79a12';
+  let g='';
+  if(state==='blood') g='<ellipse cx="70" cy="46" rx="17" ry="13" fill="#b3122a"/><ellipse cx="64" cy="41" rx="6" ry="3" fill="#fff" opacity=".4"/>';
+  if(state==='mix') g=`<ellipse cx="70" cy="46" rx="50" ry="33" fill="${anti==='A'?'#8c4a62':'#d7632f'}"/><ellipse cx="70" cy="46" rx="43" ry="27" fill="${anti==='A'?'#98506a':'#df6f38'}"/>`;
+  if(state==='clump') g=`<ellipse cx="70" cy="46" rx="52" ry="34" fill="${bg}"/>`+CLUMP;
+  return `<svg viewBox="0 0 140 92" aria-hidden="true"><ellipse cx="70" cy="46" rx="64" ry="42" fill="#fff" stroke="${dk}" stroke-width="4"/>${g}</svg>`;
+}
+const bottle=a=>`<svg viewBox="0 0 60 92" aria-hidden="true"><rect x="17" y="2" width="26" height="20" rx="5" fill="#2b2f3a"/><path d="M14 26H46V82Q46 90 38 90H22Q14 90 14 82Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M16 44H44V82Q44 88 38 88H22Q16 88 16 82Z" fill="${a==='A'?'#3ea7d8':'#f3cf3a'}"/><rect x="16" y="50" width="28" height="20" fill="#fff"/><text x="30" y="65" font-family="Jua,sans-serif" font-size="14" text-anchor="middle" fill="#13294b">항${a}</text></svg>`;
+
+/* ---------- 2 추리 게임 ---------- */
+const TR={
+  ear:{n:'귓불',d:'떨어진 귓불',r:'붙은 귓불',sd:'떨어진',sr:'붙은'},
+  eye:{n:'눈꺼풀',d:'쌍꺼풀',r:'외까풀',sd:'쌍꺼풀',sr:'외까풀'},
+  line:{n:'이마 머리선',d:'V자 머리선',r:'일자 머리선',sd:'V자',sr:'일자'},
+  thumb:{n:'엄지',d:'젖혀지는 엄지',r:'곧은 엄지',sd:'젖혀짐',sr:'곧음'},
+  ptc:{n:'PTC 맛',d:'쓴맛 느낌',r:'미맹',sd:'쓴맛',sr:'미맹'}
+};
+const SUS=['dad','P','Q'], LOOK=['ear','eye','line','thumb'], ALL5=['haru','mom','dad','P','Q'];
+const tn=(t,id)=>t==='abo'?WHO[id].abo+'형':WHO[id][t]?TR[t].d:TR[t].r;
+
+/* 유전 규칙으로 '하루의 아빠일 수 있나'를 계산 (정답은 모두 여기서 나옴) */
+const GENES={A:['AA','AO'],B:['BB','BO'],AB:['AB'],O:['OO']};
+const geno=(t,id)=>t==='abo'?GENES[WHO[id].abo]:WHO[id][t]?['11','10']:['00'];
+const pheno=(t,a,b)=>t==='abo'?(a==='O'&&b==='O'?'O':a===b||b==='O'?a:a==='O'?b:'AB'):(a==='1'||b==='1'?1:0);
+const canBe=(t,id)=>geno(t,id).some(f=>geno(t,'mom').some(m=>[...f].some(a=>[...m].some(b=>pheno(t,a,b)===WHO.haru[t]))));
+console.assert([...LOOK,'ptc','abo'].every(t=>canBe(t,'dad')),'남편은 모두 가능해야 함');
+console.assert([...LOOK,'ptc','abo'].filter(t=>!canBe(t,'P')).join()==='abo','P는 혈액형만 안 맞아야 함');
+console.assert([...LOOK,'ptc','abo'].filter(t=>!canBe(t,'Q')).join()==='ptc','Q는 PTC만 안 맞아야 함');
+
+const G={ch:0,st:0,miss:0,vote:null,seen:{abo:{},ptc:{},look:false},bi:0,out:{}};
+const st=$('#stage'), tk=$('#talk');
+const MG='<svg class="mg" viewBox="0 0 60 60" aria-hidden="true"><circle cx="25" cy="25" r="17" fill="#cfe6fb" stroke="#13294b" stroke-width="6"/><path d="M38 38L53 53" stroke="#ff7b1c" stroke-width="9" stroke-linecap="round"/><path d="M16 22Q19 14 27 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+function say(who,mood,html,cls=''){
+  tk.className='talk '+cls;
+  $('#talk .av').innerHTML=who?face(who,mood):MG;
+  $('#talk .nm').textContent=who?WHO[who].n:'탐정 수첩';
+  $('#talk p').innerHTML=html; $('#talk .nx').innerHTML='';
+}
+const bad=h=>{ G.miss++; boo(); const n=$('#talk .nx').innerHTML; say(null,'',h,'warn'); };
+function nextBtn(label,fn=next,cls='orange'){ const b=document.createElement('button'); b.className='bbtn '+cls; b.textContent=label; b.onclick=()=>{ tick(); fn(); }; $('#talk .nx').replaceChildren(b); }
+const pol=(id,o={})=>`<${o.btn?'button':'div'} class="pol ${o.cls||''}" data-id="${id}" style="--r:${o.r||0}deg"><span class="ph">${face(id,o.mood)}</span><b>${WHO[id].n}</b>${o.cap===undefined?`<small>${WHO[id].age}</small>`:o.cap?`<small>${o.cap}</small>`:''}${o.in||''}</${o.btn?'button':'div'}>`;
+const zm=(t,id)=>`<span class="zm">${zoom(t,WHO[id][t],id)}</span>`;
+const gc=(t,v,c='')=>t==='abo'?`<span class="gc abo ${v==='O'?'r':''} ${c}">${v}</span>`:`<span class="gc ${v?'':'r'} ${c}">${zoom(t,v)}<span>${v?TR[t].sd:TR[t].sr}</span></span>`;
+const pair=(t,a,b,c='')=>`<span class="gp">${gc(t,a,c)}${gc(t,b,c)}</span>`;
+const on=(sel,fn)=>st.querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e));
+
+/* 증거 표 */
+function evTable(){
+  const cols=['abo','ptc',...LOOK], known=(id,t)=>t==='abo'?G.seen.abo[id]:t==='ptc'?G.seen.ptc[id]:G.seen.look;
+  return `<table class="evt"><tr><th></th>${cols.map(t=>`<th>${t==='abo'?'혈액형':TR[t].n}</th>`).join('')}</tr>${ALL5.map(id=>`<tr class="${id==='haru'?'hr':''}"><th>${WHO[id].n}</th>${cols.map(t=>`<td>${!known(id,t)?'?':t==='abo'?`<span class="bt">${WHO[id].abo}형</span>`:zoom(t,WHO[id][t],id)+tn(t,id)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+$('#evBtn').onclick=()=>{ tick(); $('#evIn').innerHTML=evTable(); $('#ev').showModal(); };
+$('#evClose').onclick=()=>$('#ev').close();
+$('#ev').onclick=e=>{ if(e.target.id==='ev') $('#ev').close(); };
+$('#snd').onclick=()=>{ muted=!muted; $('#snd').textContent=muted?'소리 끔':'소리 켬'; tick(); };
+
+/* 골라서 맞히기 (opts : [글, 맞나, 풀이]) */
+function ask(pic,q,opts,okText){
+  st.innerHTML=`<div class="look two">${pic}<div class="opts">${shuffle(opts.map((o,i)=>i)).map(i=>`<button class="bbtn white" data-i="${i}">${opts[i][0]}</button>`).join('')}</div></div>`;
+  say(null,'',q);
+  on('.opts button',b=>{ const o=opts[+b.dataset.i];
+    if(!o[1]){ shake(b); bad(o[2]); return; }
+    st.querySelectorAll('.opts button').forEach(x=>x.disabled=true); b.classList.add('good'); ding(); sparkle(b); say(null,'',okText,'good'); nextBtn('다음');
+  });
+}
+
+/* 추리판 : 하루에게 그 유전자를 줄 수 없는 사람 고르기 */
+function board(ts,{q,ok,why,momNote,wrong}){
+  const bads=SUS.filter(id=>ts.some(t=>!canBe(t,id)));
+  st.innerHTML=`<div class="col"><div class="ded"><div class="kidbox">${ts.map(t=>`
+    <div class="kb">${t==='abo'?'<span class="gc abo r s" style="width:74px">O형</span>':zm(t,'haru')}<div>하루는 <b style="font-weight:400;color:var(--ruby)">${tn(t,'haru')}</b><small>${momNote[t][0]}</small></div></div>
+    <div class="kb">${t==='abo'?'<span class="gc abo s" style="width:74px">B형</span>':zm(t,'mom')}<div>엄마는 ${tn(t,'mom')}<small>${momNote[t][1]}</small></div></div>`).join('')}</div>
+    <div class="sus">${SUS.map(id=>`<button class="sc ${G.out[id]?'gone':''}" data-id="${id}" ${G.out[id]?'disabled':''}><span class="fc">${face(id)}</span><span class="n">${WHO[id].n}</span><span class="zs">${ts.map(t=>`<div>${t==='abo'?`<span class="gc abo ${WHO[id].abo==='O'?'r':''}" style="width:100%">${WHO[id].abo}형</span>`:zm(t,id)+`<span class="nmz" style="display:block;margin-top:3px">${tn(t,id)}</span>`}</div>`).join('')}</span><span class="why">${G.out[id]?G.out[id]:''}</span></button>`).join('')}</div></div>
+    <button class="bbtn white none">없어요. ${Object.keys(G.out).length?'두':'세'} 사람 모두 줄 수 있어요</button></div>`;
+  say(null,'',q);
+  const win=()=>{
+    st.querySelectorAll('.sc,.none').forEach(b=>b.disabled=true); $('#stage .none').style.visibility='hidden';
+    SUS.forEach(id=>{ if(G.out[id]) return; const c=st.querySelector(`.sc[data-id="${id}"]`); c.querySelector('.why').innerHTML=why[id]; if(bads.includes(id)) c.classList.add('out'); });
+    bads.forEach(id=>{ if(!G.out[id]){ const c=st.querySelector(`.sc[data-id="${id}"]`); c.insertAdjacentHTML('beforeend','<span class="stamp">아빠 아님</span>'); G.out[id]=ts[0]==='abo'?'혈액형으로 제외':'미맹으로 제외'; } });
+    bads.length?stampS():ding(); say(null,'',ok,'good'); nextBtn('다음');
+  };
+  on('.sc',b=>{ if(bads.includes(b.dataset.id)) win(); else { shake(b); bad(wrong[b.dataset.id]); } });
+  on('.none',b=>{ if(!bads.length) win(); else { shake(b); bad(wrong.none); } });
+}
+
+/* DNA 띠 자리 */
+const DNA={mom:[12,26,37,51,58,74,84,96],haru:[12,21,37,45,58,68,84,91],dad:[7,21,32,45,62,68,79,91],P:[16,21,41,54,64,72,87,96],Q:[5,29,45,49,65,77,88,94]};
+const FROM_MOM=DNA.haru.filter(x=>DNA.mom.includes(x)), FROM_DAD=DNA.haru.filter(x=>!DNA.mom.includes(x));
+const lane=(id,cls,btn)=>`<${btn?'button':'div'} class="ln ${id==='haru'?'kid':''}" data-id="${id}">${WHO[id].n}<span class="gel">${DNA[id].map(y=>`<i style="top:${y*.94}%" class="${cls(y)}"></i>`).join('')}</span><span class="ct"></span></${btn?'button':'div'}>`;
+
+const CH=[
+/* 1 사건 접수 */
+[()=>{ st.innerHTML=`<div class="col"><p class="ttl">사건 파일<br><em style="font-size:1.5em">하루의 아빠를 찾아라</em></p><div class="rw">${pol('mom',{r:-5})}${pol('haru',{r:2,mood:'happy'})}${pol('dad',{r:5,mood:'worry'})}</div></div>`;
+   say(null,'','탐정 사무실에 편지가 왔어요. 일곱 살 하루를 키우는 <em>남편</em>이 보낸 편지예요.'); nextBtn('사건 파일 열기'); },
+ ()=>{ st.innerHTML=`<div class="paper cmp"><span></span>${['ear','eye','line'].map(t=>`<span class="hd">${TR[t].n}</span>`).join('')}
+   ${['dad','haru'].map(id=>`<span class="hd">${WHO[id].n}</span>${['ear','eye','line'].map(t=>`<div>${zm(t,id)}<div class="lb">${tn(t,id)}</div></div>`).join('')}`).join('')}
+   <span></span>${['ear','eye','line'].map(()=>'<span class="diff">달라요</span>').join('')}</div>`;
+   say('dad','worry','하루가 일곱 살이 되니, 볼수록 저와 달라 보여요. <em>귓불도, 눈꺼풀도, 이마 머리선도</em> 저와 달라요.'); nextBtn('다음'); },
+ ()=>{ st.innerHTML=`<div class="rw">${pol('P',{r:-5})}${pol('haru',{r:1})}${pol('Q',{r:5})}</div>`;
+   say('dad','worry','하루 엄마에게는 오래된 친구 P와 Q가 있어요. 하루는 저보다 두 사람을 더 닮은 것 같아요. 혹시 하루가 제 아이가 아닌 걸까요?'); nextBtn('다음'); },
+ ()=>{ st.innerHTML=`<div class="col"><p class="ttl">하루와 가장 많이 닮은 사람은 <em>누구인가요?</em></p><div class="rw">${pol('haru',{cap:'붙은 귓불 · 외까풀 · 일자 머리선'})}<span style="width:8px"></span>${SUS.map((id,i)=>pol(id,{btn:1,r:[-3,2,4][i]})).join('')}</div></div>`;
+   say(null,'','첫 느낌으로 한 사람을 골라요. 아직 맞고 틀림은 없어요. 다 함께 정해도 좋아요.');
+   on('button.pol',b=>{ st.querySelectorAll('.pol').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); G.vote=b.dataset.id; popS();
+     say(null,'',`첫 느낌은 <em>${WHO[G.vote].n}</em>이군요. 이 사람이 정말 하루의 아빠일까요? 탐정은 느낌이 아니라 증거로 말해요.`); nextBtn('증거 모으러 가기'); }); }],
+/* 2 증거 모으기 */
+[function blood(){ const id=ALL5[G.bi], p=WHO[id], has={A:p.abo.includes('A'),B:p.abo.includes('B')}, done2={};
+   st.innerHTML=`<div class="col"><div class="who5">${ALL5.map((x,i)=>`<span class="${i<G.bi?'ok':i===G.bi?'on':''}">${WHO[x].n}${i<G.bi?' '+WHO[x].abo+'형':''}</span>`).join('')}</div>
+   <div class="lab2">${pol(id,{r:-3})}<div class="wells">${['A','B'].map(a=>`<div class="wbx" data-a="${a}"><div class="wl">${well(a,'blood')}</div><button class="dbtn ${a==='B'?'b':''}" data-a="${a}">${bottle(a)}<span>항${a} 혈청 떨어뜨리기</span></button></div>`).join('')}</div>
+   <div class="ans4">${['A','B','AB','O'].map(x=>`<button class="bbtn white" data-x="${x}" disabled>${x}형</button>`).join('')}</div></div></div>`;
+   say(null,'',`<em>${p.n}</em>의 피예요. 항A 혈청과 항B 혈청을 떨어뜨려, 어느 쪽에서 응집하는지 봐요.`);
+   on('.dbtn',b=>{ const a=b.dataset.a, box=b.closest('.wbx'); b.disabled=true;
+     box.insertAdjacentHTML('beforeend',`<i class="drop" style="background:${a==='A'?'#3ea7d8':'#f3cf3a'}"></i>`); tone(900,.12,.1,'sine',.35,300);
+     setTimeout(()=>{ box.querySelector('.drop')?.remove(); box.classList.add('mixing'); },500);
+     setTimeout(()=>{ box.classList.remove('mixing'); box.querySelector('.wl').innerHTML=well(a,has[a]?'clump':'mix'); popS(); done2[a]=1;
+       if(done2.A&&done2.B){ st.querySelectorAll('.ans4 button').forEach(x=>x.disabled=false); say(null,'',`덩어리진 쪽을 찾았나요? <em>${p.n}</em>의 혈액형을 골라요.`); } },1500); });
+   on('.ans4 button',b=>{ if(b.dataset.x!==p.abo){ shake(b);
+       bad(`왼쪽 항A는 ${has.A?'<em>응집했고</em>':'고르게 퍼졌고'}, 오른쪽 항B는 ${has.B?'<em>응집했어요</em>':'고르게 퍼졌어요'}. 항A에서만 응집하면 A형, 항B에서만 응집하면 B형이에요. 둘 다면 AB형, 둘 다 아니면 O형이에요.`); return; }
+     G.seen.abo[id]=1; st.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('on'); b.style.opacity=1; stampS();
+     st.querySelector('.pol').insertAdjacentHTML('beforeend',`<span class="stamp ok">${p.abo}형</span>`);
+     say(null,'',`맞아요! ${p.n}의 혈액형은 <em>${p.abo}형</em>이에요.`,'good');
+     nextBtn(G.bi<4?`${WHO[ALL5[G.bi+1]].n} 검사하기`:'다음 증거',()=>{ if(++G.bi<5) blood(); else { G.bi=0; next(); } }); }); },
+ ()=>{ const ans=ALL5.filter(id=>!WHO[id].ptc), pick=new Set(); let asking=false;
+   st.innerHTML=`<div class="col"><p class="ttl">PTC 맛 검사 — <em>PTC 종이를 혀에 대 보기</em></p><div class="rw">${ALL5.map((id,i)=>pol(id,{btn:1,cap:'눌러 보기',r:[-3,2,-1,3,-2][i]})).join('')}</div></div>`;
+   say(null,'','PTC는 쓴맛이 나는 물질이에요. 그런데 이 쓴맛만 느끼지 못하는 사람이 있어요. <em>미맹</em>이라고 해요. 다섯 사람을 한 명씩 눌러 봐요.');
+   on('button.pol',b=>{ const id=b.dataset.id, p=WHO[id];
+     if(!asking){ if(G.seen.ptc[id]) return; G.seen.ptc[id]=1; popS(); b.querySelector('.ph').innerHTML=face(id,p.ptc?'bitter':'calm'); b.insertAdjacentHTML('beforeend',`<span class="bub ${p.ptc?'':'no'}">${p.ptc?'으, 써요!':'아무 맛 없어요'}</span>`); b.querySelector('small').textContent=p.ptc?'쓴맛을 느낌':'쓴맛을 못 느낌';
+       if(ALL5.every(x=>G.seen.ptc[x])){ asking=true; setTimeout(()=>say(null,'','미맹인 사람은 <em>두 명</em>이에요. 두 사람을 골라요.'),700); } return; }
+     if(p.ptc){ shake(b); bad(`${p.n}은 쓴맛을 느꼈어요. 미맹은 PTC의 쓴맛을 느끼지 못하는 특징이에요.`.replace('하루은','하루는').replace('친구 P은','친구 P는')); return; }
+     if(pick.has(id)) return; pick.add(id); b.classList.add('sel'); ding(); b.insertAdjacentHTML('beforeend','<span class="stamp">미맹</span>');
+     if(pick.size===ans.length){ say(null,'','맞아요! <em>엄마</em>와 <em>친구 Q</em>가 미맹이에요. 이 증거를 꼭 기억해 둬요.','good'); nextBtn('다음 증거'); } });
+   ALL5.forEach(id=>delete G.seen.ptc[id]); },
+ function look(i=0){ const t=LOOK[i];
+   st.innerHTML=`<div class="col"><p class="ttl">생김새 살펴보기 — <em>하루의 ${TR[t].n}</em></p><div class="look">${zm(t,'haru')}<div class="opts">${shuffle([1,0]).map(v=>`<button class="bbtn white" data-v="${v}">${v?TR[t].d:TR[t].r}</button>`).join('')}</div></div></div>`;
+   say(null,'',{ear:'귓불의 아래쪽을 봐요. 볼과 떨어져 있나요, 볼에 붙어 있나요?',eye:'눈 위를 봐요. 눈꺼풀에 주름 한 줄이 더 있나요?',line:'이마와 머리카락이 만나는 선을 봐요. 가운데가 뾰족하게 내려왔나요?',thumb:'엄지를 힘껏 폈어요. 끝마디가 뒤로 휘어지나요?'}[t]);
+   on('.opts button',b=>{ if(+b.dataset.v!==WHO.haru[t]){ shake(b); bad('돋보기 그림을 다시 봐요. '+{ear:'하루의 귓불은 아래쪽이 볼에 곧게 이어져 있어요.',eye:'하루의 눈꺼풀에는 겹친 주름이 없어요.',line:'하루의 머리선은 옆으로 곧아요.',thumb:'하루의 엄지 끝마디는 뒤로 휘어져 있어요.'}[t]); return; }
+     st.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('good'); ding(); say(null,'',`맞아요! 하루는 <em>${tn(t,'haru')}</em>${t==='thumb'?'예요':'이에요'}.`,'good'); nextBtn(i<3?'다음':'증거 표 보기',()=>i<3?look(i+1):next()); }); },
+ ()=>{ G.seen.look=true; st.innerHTML=`<div class="paper" style="width:100%;max-width:1080px">${evTable()}</div>`;
+   $('#evBtn').classList.add('hot'); say(null,'','다섯 사람의 증거를 다 모았어요. 다시 보고 싶으면 위의 <em>증거 표</em> 단추를 눌러요.'); nextBtn('유전자 수업 듣기'); }],
+/* 3 유전자 수업 */
+[()=>{ let n=0; const ts=[...LOOK,'ptc'];
+   st.innerHTML=`<div class="col"><div class="flips">${ts.map(t=>`<button class="flip" data-t="${t}" aria-label="${TR[t].n} 카드 뒤집기"><span><span class="f"><i>?</i>${TR[t].n}</span><span class="k"><span class="tg">우성</span><span class="zm">${zoom(t,1)}</span><span class="nmz">${TR[t].d}</span><span class="tg r">열성</span><span class="zm">${zoom(t,0)}</span><span class="nmz">${TR[t].r}</span></span></span></button>`).join('')}</div></div>`;
+   say(null,'','어느 쪽이 겉으로 나타나는 <em>우성</em>일까요? 카드 다섯 장을 하나씩 뒤집어 확인해요.');
+   on('.flip',b=>{ if(b.classList.contains('on')) return; b.classList.add('on'); popS(); if(++n===5){ say(null,'','우성 유전자가 하나라도 있으면 우성 특징이 나타나고, 열성은 <em>열성 유전자가 두 개일 때만</em> 나타나요.','good'); nextBtn('문제로 확인하기'); } }); },
+ ()=>ask(`<div class="paper" style="text-align:center">${zm('eye','dad')}<div class="nmz" style="margin-top:6px">남편 — 쌍꺼풀</div></div>`,'남편은 쌍꺼풀이에요. 남편의 눈꺼풀 유전자 두 개는 어떻게 되어 있을까요?',[
+   [pair('eye',1,1,'s')+'<span class="or">이거나</span>'+pair('eye',1,0,'s'),1],
+   ['반드시 '+pair('eye',1,1,'s'),0,'쌍꺼풀 유전자가 우성이라, 외까풀 유전자와 함께 있어도 겉으로는 쌍꺼풀이에요.'],
+   [pair('eye',0,0,'s'),0,'외까풀 유전자만 두 개 있으면 외까풀로 나타나요. 남편은 쌍꺼풀이에요.']],
+   '맞아요! 겉으로는 쌍꺼풀이어도, 외까풀 유전자를 <em>숨기고 있을 수 있어요.</em>'),
+ ()=>ask(`<div class="paper" style="text-align:center">${zm('eye','haru')}<div class="nmz" style="margin-top:6px">하루 — 외까풀</div></div>`,'하루는 외까풀이에요. 하루의 눈꺼풀 유전자 두 개는 무엇일까요?',[
+   [pair('eye',0,0,'s'),1],[pair('eye',1,0,'s'),0,'쌍꺼풀 유전자가 하나라도 있으면 쌍꺼풀로 나타나요. 하루는 외까풀이에요.'],[pair('eye',1,1,'s'),0,'쌍꺼풀 유전자가 두 개면 쌍꺼풀이에요. 하루는 외까풀이에요.']],
+   '맞아요! 열성 특징이 나타난 하루는 외까풀 유전자가 두 개예요. <em>엄마에게서 하나, 아빠에게서 하나</em> 받았어요.'),
+ ()=>ask(`<div class="paper" style="text-align:center">${pol('haru',{cap:'O형',cls:'sm'})}<span class="gp" style="margin-top:10px"><span class="gc abo q">?</span><span class="gc abo q">?</span></span></div>`,'하루는 O형이에요. 하루의 아빠가 <em>꼭 가지고 있어야 하는</em> 혈액형 유전자는 무엇일까요?',[
+   ['O 유전자',1],['A 유전자',0,'O형인 하루의 유전자는 OO예요. 엄마와 아빠에게서 무엇을 하나씩 받았을까요?'],['B 유전자',0,'O형인 하루의 유전자는 OO예요. 엄마와 아빠에게서 무엇을 하나씩 받았을까요?']],
+   '맞아요! 하루에게 <em>O를 줄 수 없는 사람</em>은 하루의 아빠가 될 수 없어요. 이제 추리를 시작해요.')],
+/* 4 추리 */
+[()=>{ G.out={}; board(['ear'],{q:'하루에게 <em>붙은 귓불 유전자</em>를 줄 수 없는 사람이 있나요? 있으면 그 사람을, 없으면 아래 단추를 눌러요.',
+   momNote:{ear:['붙은 귓불 유전자가 두 개','하나를 하루에게 줌 (숨어 있었음)']},
+   ok:'맞아요! 남편은 떨어진 귓불이지만, 붙은 귓불 유전자를 <em>숨기고 있을 수 있어요.</em> 아직 아무도 빠지지 않아요.',
+   why:{dad:'숨기고 있으면 줄 수 있음',P:'줄 수 있음',Q:'줄 수 있음'},
+   wrong:{dad:'남편은 떨어진 귓불이에요. 하지만 떨어진 귓불은 우성이에요. 붙은 귓불 유전자를 숨기고 있을 수도 있지 않을까요?',P:'친구 P는 붙은 귓불이에요. 붙은 귓불 유전자가 두 개나 있어서 줄 수 있어요.',Q:'친구 Q는 붙은 귓불이에요. 붙은 귓불 유전자가 두 개나 있어서 줄 수 있어요.'}}); },
+ ()=>board(['eye','line'],{q:'이번엔 두 가지예요. 하루에게 <em>외까풀 유전자</em>나 <em>일자 머리선 유전자</em>를 줄 수 없는 사람이 있나요?',
+   momNote:{eye:['외까풀 유전자가 두 개','하나를 하루에게 줌'],line:['일자 머리선 유전자가 두 개','하나를 하루에게 줌 (숨어 있었음)']},
+   ok:'맞아요! 쌍꺼풀도 V자 머리선도 우성이라, 남편은 열성 유전자를 <em>숨기고 있을 수 있어요.</em>',
+   why:{dad:'숨기고 있으면 줄 수 있음',P:'줄 수 있음',Q:'줄 수 있음'},
+   wrong:{dad:'귓불 때를 떠올려요. 쌍꺼풀과 V자 머리선은 우성이에요. 열성 유전자가 숨어 있을 수 있어요.',P:'친구 P는 외까풀에 일자 머리선이에요. 두 유전자를 모두 줄 수 있어요.',Q:'친구 Q는 외까풀에 일자 머리선이에요. 두 유전자를 모두 줄 수 있어요.'}}),
+ ()=>board(['thumb'],{q:'하루의 엄지는 젖혀져요. 엄마는 곧은 엄지라 젖혀지는 유전자가 없어요. 하루에게 <em>젖혀지는 엄지 유전자</em>를 줄 수 없는 사람이 있나요?',
+   momNote:{thumb:['젖혀지는 유전자가 하나는 꼭 있음','곧은 유전자만 두 개']},
+   ok:'맞아요! 세 사람 모두 젖혀지는 엄지라서 줄 수 있어요. 생김새 네 가지로는 <em>아무도 빠지지 않았어요.</em>',
+   why:{dad:'줄 수 있음',P:'줄 수 있음',Q:'줄 수 있음'},
+   wrong:{dad:'남편의 엄지를 봐요. 젖혀지는 엄지예요.',P:'친구 P의 엄지를 봐요. 젖혀지는 엄지예요.',Q:'친구 Q의 엄지를 봐요. 젖혀지는 엄지예요.'}}),
+ ()=>{ const same=id=>LOOK.filter(t=>WHO[id][t]===WHO.haru[t]).length;
+   st.innerHTML=`<div class="col"><p class="ttl">생김새 네 가지 가운데 <em>하루와 같은 것</em></p><div class="bars">${SUS.map(id=>`<div class="bar"><span class="fc">${face(id)}</span><span>${WHO[id].n}</span><span class="tr"><i style="width:${same(id)*25}%"></i></span><span>${same(id)}개</span></div>`).join('')}</div></div>`;
+   say(null,'','닮은 개수만 보면 친구 P와 친구 Q가 앞서요. 그런데 유전자로 따져 보니 세 사람 모두 하루의 아빠일 수 있어요. <em>닮은 정도로는 알 수 없는 거예요.</em>'); nextBtn('더 확실한 증거 보기'); },
+ ()=>{ G.out={}; board(['ptc'],{q:'하루는 쓴맛을 느껴요. 그런데 엄마는 미맹이라 쓴맛 유전자가 없어요. 하루에게 <em>쓴맛 유전자</em>를 줄 수 없는 사람은 누구일까요?',
+   momNote:{ptc:['쓴맛 유전자가 하나는 꼭 있음','미맹 유전자만 두 개']},
+   ok:'찾았어요! 엄마도 친구 Q도 미맹이면, 하루에게 쓴맛 유전자를 줄 사람이 없어요. <em>친구 Q는 하루의 아빠가 아니에요.</em>',
+   why:{dad:'쓴맛 유전자를 줄 수 있음',P:'쓴맛 유전자를 줄 수 있음',Q:'미맹 유전자만 두 개라 줄 수 없음'},
+   wrong:{dad:'남편은 쓴맛을 느껴요. 쓴맛 유전자가 있어서 줄 수 있어요.',P:'친구 P는 쓴맛을 느껴요. 쓴맛 유전자가 있어서 줄 수 있어요.',none:'세 사람의 PTC 맛을 다시 봐요. 미맹은 쓴맛 유전자가 하나도 없는 사람이에요.'}}); },
+ ()=>{ G.out={Q:'미맹으로 제외'}; board(['abo'],{q:'하루는 O형(OO)이에요. 남은 두 사람 중 하루에게 <em>O 유전자</em>를 줄 수 없는 사람은 누구일까요?',
+   momNote:{abo:['O 유전자가 두 개','BO라서 O 하나를 하루에게 줌']},
+   ok:'찾았어요! AB형의 유전자는 A와 B뿐이라 O를 줄 수 없어요. <em>친구 P도 하루의 아빠가 아니에요.</em>',
+   why:{dad:'A형은 AA나 AO<br>AO이면 O를 줄 수 있음',P:'AB형은 A와 B뿐<br>O를 줄 수 없음'},
+   wrong:{dad:'남편은 A형이에요. A형은 AA일 수도, AO일 수도 있어요. AO라면 O를 줄 수 있어요.',none:'A형의 유전자는 AA나 AO, AB형의 유전자는 AB예요. O가 들어갈 자리가 없는 사람은 누구일까요?'}}); },
+ ()=>{ G.out={Q:'미맹으로 제외',P:'혈액형으로 제외'};
+   st.innerHTML=`<div class="col"><p class="ttl">남은 사람은 <em>남편</em></p><div class="rw">${pol('P',{cls:'out',cap:'O 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:-4})}${pol('dad',{cap:'못 주는 유전자 없음',r:1})}${pol('Q',{cls:'out',cap:'쓴맛 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:4})}</div></div>`;
+   say('dad','calm','제가 남았군요. 그런데 저는 쌍꺼풀이고 A형이에요. 제 몸속에 <em>정말 그런 유전자가 숨어 있을까요?</em>'); nextBtn('숨은 유전자 찾기'); }],
+/* 5 숨은 유전자 */
+[()=>{ const ks=['ear','eye','line','abo'], tl=id=>`<span class="tl">${ks.map(t=>`<span class="${id!=='haru'&&WHO[id][t]===WHO.haru[t]?'h0':''}">${tn(t,id)}</span>`).join('')}</span>`;
+   st.innerHTML=`<div class="col"><p class="ttl">남편의 부모님 사진첩 — <em>하루는 누구를 닮았을까요?</em></p><div class="alb">${pol('gpa',{btn:1,r:-4,in:tl('gpa')})}${pol('haru',{r:0,in:tl('haru')})}${pol('gma',{btn:1,r:4,in:tl('gma')})}</div></div>`;
+   say(null,'','남편에게 유전자를 준 사람은 남편의 부모님이에요. 사진첩에서 <em>하루와 네 가지가 모두 같은 사람</em>을 눌러요.');
+   on('button.pol',b=>{ if(b.dataset.id!=='gma'){ shake(b); bad('할아버지는 떨어진 귓불, 쌍꺼풀, V자 머리선, A형이에요. 하루와 하나씩 견주어 봐요.'); return; }
+     st.querySelectorAll('button').forEach(x=>x.disabled=true); st.querySelectorAll('.h0').forEach(x=>x.classList.add('hit')); b.classList.add('sel'); ding(); sparkle(b);
+     say(null,'','하루는 <em>할머니</em>를 꼭 닮았어요! 귓불도, 눈꺼풀도, 머리선도, 혈액형도 같아요.','good'); nextBtn('남편의 유전자 카드 보기'); }); },
+ ()=>{ const ks=['ear','eye','line','abo']; let n=0;
+   st.innerHTML=`<div class="col"><p class="ttl">남편의 유전자 카드 — 한 장은 할아버지, <em>한 장은 할머니</em>에게서 받았어요</p><div class="hid">${ks.map(t=>`<div class="paper"><span class="nmz">${t==='abo'?'혈액형':TR[t].n}</span><span class="gp">${gc(t,t==='abo'?'A':1)}<button class="gc q" data-t="${t}" aria-label="숨은 카드 뒤집기">?</button></span><span class="nmz" style="color:var(--sub)">겉모습 : ${tn(t,'dad')}</span></div>`).join('')}</div></div>`;
+   say(null,'','할머니는 열성 유전자만 두 개씩 있어서, 아들에게 <em>열성 유전자</em>를 꼭 하나 주었어요. 빨간 카드 네 장을 뒤집어요.');
+   on('.gc.q',b=>{ const t=b.dataset.t; b.outerHTML=gc(t,t==='abo'?'O':0,'new'); popS(); if(++n===4){ ding(); say('dad','happy','제 몸속에 어머니의 유전자가 <em>숨어 있었군요!</em>','good'); nextBtn('다음'); } }); },
+ ()=>{ st.innerHTML=`<div class="col"><div class="tree">${pol('gma',{mood:'happy',cap:'겉으로 나타남'})}<div class="arr"><span>열성 유전자를<br>하나 줌</span></div>${pol('dad',{cap:'우성에 가려 숨음'})}<div class="arr" style="animation-delay:.8s"><span>숨은 유전자를<br>하루에게 줌</span></div>${pol('haru',{mood:'happy',cap:'엄마의 것과 만나 나타남'})}</div></div>`;
+   say(null,'','할머니의 열성 유전자가 남편에게 숨어 있다가, 엄마가 준 열성 유전자와 만나 <em>하루에게 다시 나타났어요.</em> 남편은 하루의 아빠일 수 있어요.'); nextBtn('마지막 확인하기'); }],
+/* 6 DNA 검사 */
+[()=>ask(`<div class="paper" style="display:grid;gap:8px;justify-items:center">${pol('dad',{cap:'못 주는 유전자 없음',cls:'sm'})}</div>`,'지금까지의 증거로 <em>확실히 말할 수 있는 것</em>은 무엇일까요?',[
+   ['친구 P와 Q는 하루의 아빠가 아니다',1],['남편이 하루의 아빠라고 100% 확실하다',0,'A형이고 쓴맛을 느끼는 사람은 세상에 아주 많아요. 특징이 맞는다고 모두 하루의 아빠일까요?'],['하루와 많이 닮은 사람이 아빠다',0,'가장 많이 닮았던 친구 P와 Q는 어떻게 되었나요?']],
+   '맞아요! 혈액형과 특징은 <em>‘아니다’</em>를 알려 줘요. <em>‘맞다’</em>는 DNA를 직접 견주어 확인해야 해요.'),
+ ()=>{ st.innerHTML=`<div class="dna" style="grid-template-columns:repeat(2,minmax(0,230px));justify-content:center">${lane('mom',()=>'')}${lane('haru',()=>'')}</div>`;
+   say(null,'','DNA 검사지예요. 하루의 띠는 절반은 엄마에게서, 절반은 아빠에게서 왔어요. 먼저 <em>엄마와 높이가 같은 띠</em>를 찾아요.');
+   nextBtn('엄마와 견주기',()=>{ st.querySelectorAll('.ln').forEach(l=>l.querySelectorAll('i').forEach((e,i)=>{ const y=DNA[l.dataset.id][i]; e.className=FROM_MOM.includes(y)?'m':l.dataset.id==='haru'?'q':'x'; }));
+     ding(); say(null,'',`하루의 띠 8개 중 4개가 엄마와 같아요. 깜빡이는 나머지 <em>4개는 아빠에게서</em> 온 띠예요.`,'good'); nextBtn('아빠의 띠 찾기'); }); },
+ ()=>{ const seen=new Set(); let ready=false;
+   st.innerHTML=`<div class="dna">${lane('mom',y=>FROM_MOM.includes(y)?'m':'x')}${lane('haru',y=>FROM_MOM.includes(y)?'m':'q')}${SUS.map(id=>lane(id,()=>'',1)).join('')}</div>`;
+   say(null,'','깜빡이는 띠 4개가 <em>모두 들어 있는 사람</em>이 하루의 아빠예요. 세 사람의 띠를 하나씩 눌러 견주어요.');
+   on('button.ln',b=>{ const id=b.dataset.id;
+     if(!seen.has(id)){ seen.add(id); const hit=FROM_DAD.filter(y=>DNA[id].includes(y)).length; b.querySelectorAll('i').forEach((e,i)=>e.className=FROM_DAD.includes(DNA[id][i])?'d':'x'); b.querySelector('.ct').textContent=`4개 중 ${hit}개 같음`; hit===4?ding():popS();
+       if(seen.size===3){ ready=true; say(null,'','견주기 끝! 이제 <em>하루의 아빠</em>를 눌러 사건을 해결해요.'); } return; }
+     if(!ready) return;
+     if(id!=='dad'){ shake(b); bad('깜빡이는 띠 4개가 모두 들어 있는 사람을 찾아요.'); return; }
+     next(); }); },
+ ()=>{ st.innerHTML=`<div class="col"><p class="ttl" style="font-size:clamp(26px,3.4vw,42px)"><em>하루는 부부의 아이가 맞습니다!</em></p><div class="fam">${pol('dad',{r:-5,mood:'happy',cap:'하루의 아빠'})}${pol('haru',{r:1,mood:'happy',in:'<span class="stamp ok" style="top:12%">사건 해결</span>'})}${pol('mom',{r:5,mood:'happy'})}</div></div>`;
+   stampS(); confetti(60); cheer(); done(1); say(null,'',`아빠에게서 온 띠 4개가 <em>모두 남편의 띠와 같아요.</em> ${G.vote==='dad'?'첫 느낌도 남편이었네요!':G.vote?`첫 느낌은 ${WHO[G.vote].n}였지만, 증거가 진실을 알려 줬어요.`:'증거가 진실을 알려 줬어요.'}`,'good'); nextBtn('사건 뒷이야기'); },
+ ()=>{ st.innerHTML=`<div class="fam">${pol('gma',{r:-6,mood:'happy'})}${pol('dad',{r:-2,mood:'happy',cap:'하루의 아빠'})}${pol('haru',{r:2,mood:'happy'})}${pol('mom',{r:5,mood:'happy'})}</div>`;
+   say('dad','happy','여보, 하루야, 미안해요. 눈에 보이는 것만 보고 걱정했어요. 하루는 제 어머니를 꼭 닮았던 거예요.'); nextBtn('다음',()=>{ say('mom','happy','닮아도, 닮지 않아도 우리는 가족이에요. <em>가족은 닮은 얼굴로 정해지는 게 아니니까요.</em>'); nextBtn('탐정 수첩 정리'); }); },
+ ()=>{ const g=G.miss<=2?'특급 탐정':G.miss<=6?'으뜸 탐정':'끈기 탐정';
+   st.innerHTML=`<div class="col"><div class="nb"><h3>탐정 수첩</h3><ol><li>열성 유전자는 숨어 있다가, 아이에게 나타날 수 있다.</li><li>닮았다고 해서 꼭 유전자를 준 사람은 아니다.</li><li>혈액형과 특징은 ‘아니다’를, DNA 검사는 ‘맞다’를 알려 준다.</li></ol><div class="mem">ABO식 혈액형 : 부모에게서 하나씩 받은 A · B · O 유전자 두 개로 정해지는 혈액형</div></div>
+   <div class="grade">오늘의 등급 — ${g}</div><div class="fine">지어낸 이야기예요. 실제 귓불 · 눈꺼풀 · 머리선 · 엄지 모양은 여러 유전자가 함께 정해요. DNA 띠도 간단히 그렸어요.<br>닮은 곳이 적어도, 유전자가 달라도 가족은 가족이에요.</div></div>`;
+   say(null,'','사건을 멋지게 해결했어요! 이제 교재 8쪽 표에 <em>세 사람이 하루에게 줄 수 없는 유전자</em>를 적어요.','good');
+   const w=document.createElement('button'); w.className='bbtn white'; w.textContent='처음부터'; w.onclick=()=>{ tick(); reset(); };
+   nextBtn('OX 퀴즈 풀기',()=>openTab(2)); $('#talk .nx').append(w); $('#talk .nx').style.cssText='display:grid;gap:10px'; }]
+];
+const CN=['사건 접수','증거 모으기','유전자 수업','추리','숨은 유전자','DNA 검사'];
+$('#chips').innerHTML=CN.map((n,i)=>`<button data-i="${i}">${i+1} ${n}</button>`).join('');
+$$('#chips button').forEach(b=>b.onclick=()=>{ tick(); go(+b.dataset.i,0); });
+function go(c,s){ G.ch=c; G.st=s; if(c!==1) G.bi=0;
+  if(c>1){ ALL5.forEach(id=>{ G.seen.abo[id]=1; G.seen.ptc[id]=1; }); G.seen.look=true; }
+  $$('#chips button').forEach((b,i)=>b.className=i===c?'on':i<c?'ok':''); $('#talk .nx').style.cssText='';
+  CH[c][s](); }
+function next(){ G.st+1<CH[G.ch].length?go(G.ch,G.st+1):go(G.ch+1,0); const r=$('.game').getBoundingClientRect(); if(r.top<0||innerWidth<760) $('.game').scrollIntoView({block:'start',behavior:'smooth'}); }
+function reset(){ Object.assign(G,{miss:0,vote:null,seen:{abo:{},ptc:{},look:false},bi:0,out:{}}); $('#evBtn').classList.remove('hot'); go(0,0); }
+go(0,0);
+
+/* ---------- 3 OX 퀴즈 ---------- */
+let qi=0, score=0;
+function showQ(){
+  $('#ox').style.display=''; $('#qn').textContent=qi+1; $('#sc').textContent=score; $('#q').textContent=QS[qi][0];
+  $('#qfb').textContent=''; $('#qfb').className='fb'; $('#next').style.display='none'; $$('#ox button').forEach(b=>b.disabled=false);
+}
+$$('#ox button').forEach(b=>b.onclick=()=>{
+  const [,ans,why]=QS[qi], ok=b.dataset.a===ans; $$('#ox button').forEach(x=>x.disabled=true);
+  if(ok){ score++; ding(); sparkle(b); confetti(14); } else boo();
+  $('#sc').textContent=score; $('#qfb').className='fb '+(ok?'good':'bad');
+  $('#qfb').textContent=(ok?'딩동댕! ':'아쉬워요. 정답은 '+ans+'예요. ')+why;
+  $('#next').textContent=qi<QS.length-1?'다음 문제':'결과 보기'; $('#next').style.display='';
+});
+$('#next').onclick=()=>{
+  if(qi===QS.length){ qi=0; score=0; showQ(); return; }
+  if(++qi<QS.length){ showQ(); return; }
+  $('#q').textContent=`${QS.length}문제 중 ${score}문제를 맞혔어요!`; $('#ox').style.display='none'; $('#qfb').className='fb good';
+  $('#qfb').textContent=score===QS.length?'완벽해요! 다섯 문제를 모두 맞혔어요.':score>=3?'잘했어요! 틀린 문제는 앞의 활동으로 다시 확인해 봐요.':'괜찮아요. 앞의 활동을 다시 해 보고 또 도전해요!';
+  $('#next').textContent='다시 하기'; if(score===QS.length) done(2);
+};
+showQ();
+</script>
+</body>
+</html>
