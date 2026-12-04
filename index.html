@@ -638,7 +638,7 @@ const CH=[
  ()=>{ st.innerHTML=`<div class="col"><p class="ttl">하루와 가장 많이 닮은 사람은 <em>누구인가요?</em></p><div class="rw">${pol('haru',{cap:'붙은 귓불 · 외까풀 · 일자 머리선'})}<span style="width:8px"></span>${SUS.map((id,i)=>pol(id,{btn:1,r:[-3,2,4][i]})).join('')}</div></div>`;
    say(null,'','첫 느낌으로 한 사람을 골라요. 아직 맞고 틀림은 없어요. 다 함께 정해도 좋아요.');
    on('button.pol',b=>{ st.querySelectorAll('.pol').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); G.vote=b.dataset.id; popS();
-     say(null,'',`첫 느낌은 <em>${WHO[G.vote].n}</em>이군요. 이 사람이 정말 하루의 아빠일까요? 탐정은 느낌이 아니라 증거로 말해요.`); nextBtn('증거 모으러 가기'); }); }],
+     say(null,'',`첫 느낌은 <em>${WHO[G.vote].n}</em>${G.vote==='dad'?'이':''}군요. 이 사람이 정말 하루의 아빠일까요? 탐정은 느낌이 아니라 증거로 말해요.`); nextBtn('증거 모으러 가기'); }); }],
 /* 2 증거 모으기 */
 [function blood(){ const id=ALL5[G.bi], p=WHO[id], has={A:p.abo.includes('A'),B:p.abo.includes('B')}, done2={};
    st.innerHTML=`<div class="col"><div class="who5">${ALL5.map((x,i)=>`<span class="${i<G.bi?'ok':i===G.bi?'on':''}">${WHO[x].n}${i<G.bi?' '+WHO[x].abo+'형':''}</span>`).join('')}</div>
