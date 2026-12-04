@@ -719,7 +719,7 @@ const CH=[
    why:{dad:'A형은 AA나 AO<br>AO이면 O를 줄 수 있음',P:'AB형은 A와 B뿐<br>O를 줄 수 없음'},
    wrong:{dad:'남편은 A형이에요. A형은 AA일 수도, AO일 수도 있어요. AO라면 O를 줄 수 있어요.',none:'A형의 유전자는 AA나 AO, AB형의 유전자는 AB예요. O가 들어갈 자리가 없는 사람은 누구일까요?'}}); },
  ()=>{ G.out={Q:'미맹으로 제외',P:'혈액형으로 제외'};
-   st.innerHTML=`<div class="col"><p class="ttl">남은 사람은 <em>남편</em></p><div class="rw">${pol('P',{cls:'out',cap:'O 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:-4})}${pol('dad',{cap:'못 주는 유전자 없음',r:1})}${pol('Q',{cls:'out',cap:'쓴맛 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:4})}</div></div>`;
+   st.innerHTML=`<div class="col"><p class="ttl">남은 사람은 <em>남편</em></p><div class="rw">${pol('P',{cls:'out',cap:'O 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:-4})}${pol('dad',{cap:'못 주는 유전자 없음',r:1})}${pol('Q',{cls:'out',cap:'쓴맛 유전자를 못 줌',in:'<span class="stamp">아빠 아님</span>',r:4})}</div><p class="ttl" style="font-size:26px">지금 <em>교재 8쪽 표</em>를 채워요</p></div>`;
    say('dad','calm','제가 남았군요. 그런데 저는 쌍꺼풀이고 A형이에요. 제 몸속에 <em>정말 그런 유전자가 숨어 있을까요?</em>'); nextBtn('숨은 유전자 찾기'); }],
 /* 5 숨은 유전자 */
 [()=>{ const ks=['ear','eye','line','abo'], tl=id=>`<span class="tl">${ks.map(t=>`<span class="${id!=='haru'&&WHO[id][t]===WHO.haru[t]?'h0':''}">${tn(t,id)}</span>`).join('')}</span>`;
@@ -758,7 +758,7 @@ const CH=[
  ()=>{ const g=G.miss<=2?'특급 탐정':G.miss<=6?'으뜸 탐정':'끈기 탐정';
    st.innerHTML=`<div class="col"><div class="nb"><h3>탐정 수첩</h3><ol><li>열성 유전자는 숨어 있다가, 아이에게 나타날 수 있다.</li><li>닮았다고 해서 꼭 유전자를 준 사람은 아니다.</li><li>혈액형과 특징은 ‘아니다’를, DNA 검사는 ‘맞다’를 알려 준다.</li></ol><div class="mem">ABO식 혈액형 : 부모에게서 하나씩 받은 A · B · O 유전자 두 개로 정해지는 혈액형</div></div>
    <div class="grade">오늘의 등급 — ${g}</div><div class="fine">지어낸 이야기예요. 실제 귓불 · 눈꺼풀 · 머리선 · 엄지 모양은 여러 유전자가 함께 정해요. DNA 띠도 간단히 그렸어요.<br>닮은 곳이 적어도, 유전자가 달라도 가족은 가족이에요.</div></div>`;
-   say(null,'','사건을 멋지게 해결했어요! 이제 교재 8쪽 표에 <em>세 사람이 하루에게 줄 수 없는 유전자</em>를 적어요.','good');
+   say(null,'','사건을 멋지게 해결했어요! 이제 교재 8쪽의 <em>미션 현장 검증</em>과 <em>내 생각</em>을 써요.','good');
    const w=document.createElement('button'); w.className='bbtn white'; w.textContent='처음부터'; w.onclick=()=>{ tick(); reset(); };
    nextBtn('OX 퀴즈 풀기',()=>openTab(2)); $('#talk .nx').append(w); $('#talk .nx').style.cssText='display:grid;gap:10px'; }]
 ];
